@@ -1,0 +1,32 @@
+{
+  "name": "resumely-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for Resumely — manage jobs and resumes from your terminal via Claude or any MCP-compatible agent",
+  "main": "dist/index.js",
+  "type": "module",
+  "bin": {
+    "resumely-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "node --loader ts-node/esm src/index.ts"
+  },
+  "keywords": [
+    "mcp",
+    "resumely",
+    "jobs",
+    "resume"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "node-fetch": "^3.3.2",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "^5.9.3"
+  }
+}
