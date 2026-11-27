@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createMcpHandler } from "@modelcontextprotocol/server";
-import { ResumelyApiClient } from "../../../../mcp/src/api";
-import { createResumelyServer } from "../../../../mcp/src/server";
+import { ResumelyApiClient } from "@/lib/mcp/api";
+import { createResumelyServer } from "@/lib/mcp/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

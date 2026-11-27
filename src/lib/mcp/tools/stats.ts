@@ -1,9 +1,9 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
-import type { ResumelyApiClient } from "../api.js";
-import { CHARACTER_LIMIT, ResponseFormat } from "../constants.js";
-import type { JobSummary } from "./jobs.js";
-import type { ResumeSummary } from "./resumes.js";
+import type { ResumelyApiClient } from "../api";
+import { CHARACTER_LIMIT, ResponseFormat } from "../constants";
+import type { JobSummary } from "./jobs";
+import type { ResumeSummary } from "./resumes";
 
 export function registerStatsTools(server: McpServer, api: ResumelyApiClient): void {
   // ── resumely_get_dashboard_stats ──────────────────────────────────────────

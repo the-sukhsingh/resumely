@@ -1,4 +1,4 @@
-import { DEFAULT_CONVEX_SITE_URL } from "./constants.js";
+import { DEFAULT_CONVEX_SITE_URL } from "./constants";
 
 export class ApiError extends Error {
   constructor(

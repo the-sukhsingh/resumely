@@ -1,9 +1,9 @@
 import { McpServer } from "@modelcontextprotocol/server";
-import type { ResumelyApiClient } from "./api.js";
-import { registerJobTools } from "./tools/jobs.js";
-import { registerResumeTools } from "./tools/resumes.js";
-import { registerStatsTools } from "./tools/stats.js";
-import { registerWorkflowPrompts } from "./prompts.js";
+import type { ResumelyApiClient } from "./api";
+import { registerJobTools } from "./tools/jobs";
+import { registerResumeTools } from "./tools/resumes";
+import { registerStatsTools } from "./tools/stats";
+import { registerWorkflowPrompts } from "./prompts";
 
 export function createResumelyServer(api: ResumelyApiClient): McpServer {
   const server = new McpServer({

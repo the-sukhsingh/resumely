@@ -7,8 +7,8 @@
  */
 
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
-import { ResumelyApiClient } from "./api.js";
-import { createResumelyServer } from "./server.js";
+import { ResumelyApiClient } from "../../src/lib/mcp/api";
+import { createResumelyServer } from "../../src/lib/mcp/server";
 
 const API_KEY = process.env.RESUMELY_API_KEY?.trim();
 const API_URL = process.env.RESUMELY_API_URL?.trim();

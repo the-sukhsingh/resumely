@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
-import type { ResumelyApiClient } from "../api.js";
-import { CHARACTER_LIMIT, ResponseFormat } from "../constants.js";
+import type { ResumelyApiClient } from "../api";
+import { CHARACTER_LIMIT, ResponseFormat } from "../constants";
 
 export interface ResumeSummary {
   _id: string;
