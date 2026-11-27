@@ -13,7 +13,16 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Check, Copy, KeyRound, Loader2, Plus, Terminal, Trash2 } from 'lucide-react';
+import {
+  Check,
+  Copy,
+  KeyRound,
+  Loader2,
+  Plus,
+  Sparkles,
+  Terminal,
+  Trash2,
+} from 'lucide-react';
 import { toast } from 'sonner';
 
 interface Props {
@@ -26,13 +35,16 @@ export default function McpTokensDialog({ userId, open, onOpenChange }: Props) {
   const [keyName, setKeyName] = useState('');
   const [creating, setCreating] = useState(false);
   const [newToken, setNewToken] = useState<string | null>(null);
-  const [copiedKey, setCopiedKey] = useState(false);
-  const [copiedConfig, setCopiedConfig] = useState(false);
+  const [copiedType, setCopiedType] = useState<'key' | 'prompt' | 'config' | null>(null);
   const [revokingId, setRevokingId] = useState<string | null>(null);
 
   const tokens = useQuery(api.mcpTokens.listTokens, open ? { userId } : 'skip');
   const createToken = useMutation(api.mcpTokens.createToken);
   const revokeToken = useMutation(api.mcpTokens.revokeToken);
+
+  const origin =
+    typeof window !== 'undefined' ? window.location.origin : 'https://beta.resumely.tech';
+  const mcpUrl = `${origin}/api/mcp`;
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,26 +77,22 @@ export default function McpTokensDialog({ userId, open, onOpenChange }: Props) {
     }
   };
 
-  const copyText = async (text: string, type: 'key' | 'config') => {
+  const copyText = async (text: string, type: 'key' | 'prompt' | 'config') => {
     await navigator.clipboard.writeText(text);
-    if (type === 'key') {
-      setCopiedKey(true);
-      setTimeout(() => setCopiedKey(false), 2000);
-    } else {
-      setCopiedConfig(true);
-      setTimeout(() => setCopiedConfig(false), 2000);
-    }
+    setCopiedType(type);
+    setTimeout(() => setCopiedType(null), 2000);
     toast.success('Copied to clipboard');
   };
 
-  const snippetConfig = JSON.stringify(
+  const tokenForSnippet = newToken ?? 'rsm_live_YOUR_API_KEY';
+
+  const httpConfigSnippet = JSON.stringify(
     {
       mcpServers: {
         resumely: {
-          command: 'npx',
-          args: ['-y', 'resumely-mcp-server'],
-          env: {
-            RESUMELY_API_KEY: newToken ?? 'rsm_live_YOUR_API_KEY',
+          url: mcpUrl,
+          headers: {
+            Authorization: `Bearer ${tokenForSnippet}`,
           },
         },
       },
@@ -92,6 +100,21 @@ export default function McpTokensDialog({ userId, open, onOpenChange }: Props) {
     null,
     2
   );
+
+  const agentSetupPrompt = [
+    'Configure the Resumely MCP server in my environment so I can manage my jobs and resumes from here.',
+    '',
+    'Connection details (Streamable HTTP — no local install required):',
+    `- Server name: resumely`,
+    `- Transport: http`,
+    `- URL: ${mcpUrl}`,
+    `- Header: Authorization: Bearer ${tokenForSnippet}`,
+    '',
+    'If you are Claude Code, you can run:',
+    `claude mcp add --transport http resumely "${mcpUrl}" --header "Authorization: Bearer ${tokenForSnippet}"`,
+    '',
+    'After adding it, verify the connection by calling `resumely_get_dashboard_stats` and show me my job search summary.',
+  ].join('\n');
 
   const activeTokens = (tokens ?? []).filter((t) => !t.revokedAt);
   const revokedTokens = (tokens ?? []).filter((t) => t.revokedAt);
@@ -111,7 +134,7 @@ export default function McpTokensDialog({ userId, open, onOpenChange }: Props) {
             <span>Terminal &amp; MCP API Keys</span>
           </DialogTitle>
           <DialogDescription className="text-xs">
-            Connect Claude Code, Claude Desktop, or Cursor to manage your Resumely jobs and resumes from your terminal.
+            Connect Claude Code, Claude Desktop, or Cursor over HTTP with zero local installation.
           </DialogDescription>
         </DialogHeader>
 
@@ -145,30 +168,53 @@ export default function McpTokensDialog({ userId, open, onOpenChange }: Props) {
                   className="h-7 px-2 text-[11px] gap-1"
                   onClick={() => copyText(newToken, 'key')}
                 >
-                  {copiedKey ? <Check className="size-3" /> : <Copy className="size-3" />}
-                  <span>{copiedKey ? 'Copied' : 'Copy Key'}</span>
+                  {copiedType === 'key' ? <Check className="size-3" /> : <Copy className="size-3" />}
+                  <span>{copiedType === 'key' ? 'Copied' : 'Copy Key'}</span>
                 </Button>
               </div>
               <code className="block w-full rounded-lg bg-background/90 border border-border/60 px-2.5 py-2 text-[11px] font-mono break-all select-all">
                 {newToken}
               </code>
 
+              {/* One-click Agent Setup Prompt */}
+              <div className="rounded-lg bg-background/80 border border-border/60 p-2.5 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-[11px] font-medium flex items-center gap-1.5">
+                    <Sparkles className="size-3 text-primary shrink-0" />
+                    <span>Let your AI agent set it up automatically</span>
+                  </div>
+                  <p className="text-[10px] text-muted-foreground mt-0.5">
+                    Paste this prompt into Claude Code, Cursor, or Antigravity.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  className="h-7 px-2.5 text-[11px] shrink-0 gap-1"
+                  onClick={() => copyText(agentSetupPrompt, 'prompt')}
+                >
+                  {copiedType === 'prompt' ? <Check className="size-3" /> : <Copy className="size-3" />}
+                  <span>{copiedType === 'prompt' ? 'Copied' : 'Copy Prompt'}</span>
+                </Button>
+              </div>
+
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-medium text-muted-foreground">
-                    MCP Client Config (Claude / Cursor)
+                    Or paste MCP JSON config manually
                   </span>
                   <button
                     type="button"
-                    onClick={() => copyText(snippetConfig, 'config')}
+                    onClick={() => copyText(httpConfigSnippet, 'config')}
                     className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline cursor-pointer"
                   >
-                    {copiedConfig ? <Check className="size-3" /> : <Copy className="size-3" />}
-                    <span>{copiedConfig ? 'Copied' : 'Copy JSON'}</span>
+                    {copiedType === 'config' ? <Check className="size-3" /> : <Copy className="size-3" />}
+                    <span>{copiedType === 'config' ? 'Copied' : 'Copy JSON'}</span>
                   </button>
                 </div>
                 <pre className="rounded-lg bg-background/90 border border-border/60 p-2.5 text-[10px] font-mono overflow-x-auto leading-relaxed">
-                  {snippetConfig}
+                  {httpConfigSnippet}
                 </pre>
               </div>
             </div>
