@@ -1,23 +1,14 @@
 #!/usr/bin/env node
 /**
- * Resumely MCP Server (v2 SDK)
+ * Resumely MCP Server (stdio transport)
  *
  * Manage Resumely jobs and resumes securely from your terminal via Claude,
  * Cursor, or any MCP-compatible AI agent.
- *
- * Required environment variables:
- *   RESUMELY_API_KEY   Personal API key generated in Resumely (rsm_live_...)
- *
- * Optional environment variables:
- *   RESUMELY_API_URL   Custom Convex HTTP site URL
  */
 
-import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { ResumelyApiClient } from "./api.js";
-import { registerJobTools } from "./tools/jobs.js";
-import { registerResumeTools } from "./tools/resumes.js";
-import { registerStatsTools } from "./tools/stats.js";
+import { createResumelyServer } from "./server.js";
 
 const API_KEY = process.env.RESUMELY_API_KEY?.trim();
 const API_URL = process.env.RESUMELY_API_URL?.trim();
@@ -32,21 +23,11 @@ if (!API_KEY || !API_KEY.startsWith("rsm_live_")) {
 
 const api = new ResumelyApiClient(API_KEY, API_URL);
 
-export function createServer(): McpServer {
-  const server = new McpServer({
-    name: "resumely-mcp-server",
-    version: "1.0.0",
-  });
-
-  registerJobTools(server, api);
-  registerResumeTools(server, api);
-  registerStatsTools(server, api);
-
-  return server;
+export function createServer() {
+  return createResumelyServer(api);
 }
 
 async function main() {
-  // Verify the API key on startup so invalid/revoked keys fail fast with a clear message.
   const me = await api.get<{ userId: string; email: string }>("/mcp/me");
   console.error(`[resumely-mcp-server] Authenticated as ${me.email}`);
 

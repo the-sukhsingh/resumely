@@ -33,7 +33,42 @@ An [MCP (Model Context Protocol)](https://modelcontextprotocol.io) server built 
 | `resumely_add_project` | Add a new project entry |
 | `resumely_tailor_resume_for_job` | AI-tailor a resume version for a tracked job and link it |
 
-## Setup
+## Setup (Zero Install — Remote HTTP)
+
+No `npm install`, Node.js, or cloning required. Just generate an API key in **Resumely → Profile Menu → MCP & API Keys**:
+
+1. Click **Generate Key**.
+2. Click **Copy Prompt** and paste it into Claude Code, Cursor, or Antigravity — the agent configures everything and verifies the connection automatically.
+
+Or configure manually:
+
+#### Claude Code CLI
+```bash
+claude mcp add --transport http resumely https://beta.resumely.tech/api/mcp --header "Authorization: Bearer rsm_live_YOUR_API_KEY"
+```
+
+#### Cursor / Claude Desktop
+```json
+{
+  "mcpServers": {
+    "resumely": {
+      "url": "https://beta.resumely.tech/api/mcp",
+      "headers": {
+        "Authorization": "Bearer rsm_live_YOUR_API_KEY"
+      }
+    }
+  }
+}
+```
+
+## Autonomous MCP Prompts
+
+Once connected, agents and users can invoke built-in workflow prompts:
+- `resumely_apply_from_url` — Extracts a job from a URL, reads your master resume, and generates a tailored resume version.
+- `resumely_pipeline_review` — Audits your stats, upcoming deadlines, and active jobs to produce a prioritized action plan.
+- `resumely_prepare_interview` — Pulls the job description + linked resume and builds a targeted interview prep brief.
+
+## Local Setup (stdio)
 
 ### 1. Build the MCP server
 
