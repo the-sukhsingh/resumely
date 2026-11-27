@@ -42,3 +42,7 @@ next-env.d.ts
 
 .agents
 .amazonq
+
+# MCP server build output & local deps
+/mcp/node_modules
+/mcp/dist
