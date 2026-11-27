@@ -193,4 +193,16 @@ export default defineSchema({
     .index("by_user_and_stage", ["userId", "stage"])
     .index("by_resume_version", ["resumeVersionId"])
     .index("by_job_description", ["jobDescriptionId"]),
+
+  mcpTokens: defineTable({
+    userId: v.id("users"),
+    name: v.string(),
+    tokenHash: v.string(),
+    tokenPrefix: v.string(),
+    lastUsedAt: v.optional(v.number()),
+    createdAt: v.number(),
+    revokedAt: v.optional(v.number()),
+  })
+    .index("by_user", ["userId"])
+    .index("by_token_hash", ["tokenHash"]),
 });
