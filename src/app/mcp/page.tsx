@@ -272,18 +272,28 @@ export default function McpPage() {
                       Copy the key or paste the self-configuring agent prompt into your terminal.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => copyText(newToken, 'key')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-card border border-border/70 hover:bg-muted/60 transition-colors cursor-pointer"
-                  >
-                    {copiedType === 'key' ? (
-                      <Check className="size-3.5 text-emerald-500" />
-                    ) : (
-                      <Copy className="size-3.5" />
-                    )}
-                    <span>{copiedType === 'key' ? 'Copied Key' : 'Copy Key'}</span>
-                  </button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => copyText(newToken, 'key')}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-card border border-border/70 hover:bg-muted/60 transition-colors cursor-pointer"
+                    >
+                      {copiedType === 'key' ? (
+                        <Check className="size-3.5 text-emerald-500" />
+                      ) : (
+                        <Copy className="size-3.5" />
+                      )}
+                      <span>{copiedType === 'key' ? 'Copied Key' : 'Copy Key'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setNewToken(null)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-foreground text-background hover:opacity-90 active:scale-[0.97] transition-all cursor-pointer"
+                    >
+                      <Check className="size-3.5" />
+                      <span>Done</span>
+                    </button>
+                  </div>
                 </div>
 
                 <code className="block w-full rounded-2xl bg-background/90 border border-border/60 px-4 py-3 text-xs font-mono break-all select-all">
