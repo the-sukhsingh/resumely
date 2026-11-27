@@ -21,7 +21,6 @@ import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
 import AgentRulesDialog from '@/components/resume/AgentRulesDialog';
 import BuyCreditsDialog from './BuyCreditsDialog';
-import McpTokensDialog from './McpTokensDialog';
 import { Id } from '../../../convex/_generated/dataModel';
 
 interface UserData {
@@ -40,7 +39,6 @@ interface Props {
 export default function UserProfilePopover({ user, className }: Props) {
   const [open, setOpen] = useState(false);
   const [buyCreditsOpen, setBuyCreditsOpen] = useState(false);
-  const [mcpTokensOpen, setMcpTokensOpen] = useState(false);
   const { theme, setTheme } = useTheme();
 
   const handleNavClick = () => {
@@ -213,13 +211,10 @@ export default function UserProfilePopover({ user, className }: Props) {
               }
             />
 
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                setMcpTokensOpen(true);
-              }}
-              className="w-full group flex items-center justify-between px-2 py-1.5 rounded-xl hover:bg-muted/50 active:scale-[0.99] transition-all cursor-pointer text-left"
+            <Link
+              href="/mcp"
+              onClick={handleNavClick}
+              className="group flex items-center justify-between px-2 py-1.5 rounded-xl hover:bg-muted/50 active:scale-[0.99] transition-all cursor-pointer"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="size-7 rounded-lg bg-muted/60 text-muted-foreground group-hover:text-foreground group-hover:bg-muted flex items-center justify-center shrink-0 transition-colors">
@@ -238,7 +233,7 @@ export default function UserProfilePopover({ user, className }: Props) {
                 </div>
               </div>
               <ChevronRight className="size-3.5 text-muted-foreground/35 group-hover:text-foreground/70 group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
-            </button>
+            </Link>
           </div>
 
           {/* ── Appearance Segmented Control ── */}
@@ -315,9 +310,6 @@ export default function UserProfilePopover({ user, className }: Props) {
 
       {/* Buy Credits Modal */}
       <BuyCreditsDialog open={buyCreditsOpen} onOpenChange={setBuyCreditsOpen} />
-
-      {/* MCP & API Keys Modal */}
-      <McpTokensDialog userId={user._id} open={mcpTokensOpen} onOpenChange={setMcpTokensOpen} />
     </>
   );
 }
