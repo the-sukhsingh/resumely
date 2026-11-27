@@ -1,29 +1,40 @@
-import type { ConvexClient } from "../convex-client.js";
-import type { ToolRegistry } from "./types.js";
+import type { McpServer } from "@modelcontextprotocol/server";
+import * as z from "zod/v4";
+import type { ResumelyApiClient } from "../api.js";
+import { CHARACTER_LIMIT, ResponseFormat } from "../constants.js";
+import type { JobSummary } from "./jobs.js";
+import type { ResumeSummary } from "./resumes.js";
 
-/** Stats & overview tools */
-export function registerStatsTools(
-  tools: ToolRegistry,
-  convex: ConvexClient,
-  userId: string
-) {
-
-  // ── get_dashboard_stats ────────────────────────────────────────────────────
-  tools.set("get_dashboard_stats", {
-    description:
-      "Get an overview of your job search stats — total applications, breakdown by stage, and resume count.",
-    inputSchema: {
-      type: "object",
-      properties: {},
-      additionalProperties: false,
+export function registerStatsTools(server: McpServer, api: ResumelyApiClient): void {
+  // ── resumely_get_dashboard_stats ──────────────────────────────────────────
+  server.registerTool(
+    "resumely_get_dashboard_stats",
+    {
+      title: "Get Dashboard Stats",
+      description: "Get an overview of your Resumely job search: total applications, breakdown by stage, response rate, and resume counts.",
+      inputSchema: z.strictObject({
+        response_format: z
+          .enum(ResponseFormat)
+          .default(ResponseFormat.MARKDOWN)
+          .describe("'markdown' for readable text, 'json' for structured data"),
+      }),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
     },
-    handler: async (_args) => {
-      const [jobs, resumes] = await Promise.all([
-        convex.query<Job[]>("jobTracker:getJobApplications", { userId }),
-        convex.query<Resume[]>("resumeVersions:getResumeVersionsByUser", { userId }),
+    async ({ response_format }, ctx) => {
+      const [jobsRes, resumesRes] = await Promise.all([
+        api.get<{ jobs: JobSummary[] }>("/mcp/jobs", ctx.mcpReq.signal),
+        api.get<{ resumes: ResumeSummary[] }>("/mcp/resumes", ctx.mcpReq.signal),
       ]);
 
-      const stageCounts: Record<string, number> = {
+      const jobs = jobsRes.jobs ?? [];
+      const resumes = resumesRes.resumes ?? [];
+
+      const byStage: Record<string, number> = {
         saved: 0,
         applied: 0,
         interviewing: 0,
@@ -31,163 +42,203 @@ export function registerStatsTools(
         rejected: 0,
         archived: 0,
       };
-
-      for (const j of jobs || []) {
-        stageCounts[j.stage] = (stageCounts[j.stage] || 0) + 1;
+      for (const j of jobs) {
+        byStage[j.stage] = (byStage[j.stage] || 0) + 1;
       }
 
-      const masterCount = (resumes || []).filter((r) => r.isMasterResume).length;
-      const tailoredCount = (resumes || []).filter((r) => !r.isMasterResume).length;
-
-      const stageBar = Object.entries(stageCounts)
-        .filter(([, count]) => count > 0)
-        .map(([stage, count]) => `  ${stageEmoji(stage)} ${stage}: ${count}`)
-        .join("\n");
-
-      const total = (jobs || []).length;
+      const masterCount = resumes.filter((r) => r.isMasterResume).length;
+      const tailoredCount = resumes.filter((r) => !r.isMasterResume).length;
+      const totalJobs = jobs.length;
       const responseRate =
-        total > 0
-          ? Math.round(
-              (((stageCounts.interviewing || 0) +
-                (stageCounts.offered || 0)) /
-                total) *
-                100
-            )
+        totalJobs > 0
+          ? Math.round(((byStage.interviewing + byStage.offered) / totalJobs) * 100)
           : 0;
 
-      return [
-        "📊 Job Search Dashboard",
-        "─────────────────────────",
-        `Total Applications: ${total}`,
-        "",
-        "By Stage:",
-        stageBar || "  (no applications yet)",
-        "",
-        `📄 Resumes: ${masterCount} master, ${tailoredCount} tailored`,
-        `📈 Response Rate: ${responseRate}% (interviews + offers / total)`,
-        "",
-        total === 0
-          ? "💡 Tip: Use add_job or add_job_from_url to start tracking your applications!"
-          : stageCounts.applied > 5
-          ? "💡 Tip: You have many pending applications. Follow up after 1–2 weeks!"
-          : "Keep going! 💪",
-      ].join("\n");
-    },
-  });
+      const stats = {
+        total_applications: totalJobs,
+        by_stage: byStage,
+        master_resumes: masterCount,
+        tailored_resumes: tailoredCount,
+        response_rate_percent: responseRate,
+      };
 
-  // ── search_jobs ────────────────────────────────────────────────────────────
-  tools.set("search_jobs", {
-    description: "Search your job applications by company name or job title keyword.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        query: {
-          type: "string",
-          description: "Search keyword (company name or job title)",
-        },
+      if (response_format === ResponseFormat.JSON) {
+        return {
+          content: [{ type: "text", text: JSON.stringify(stats, null, 2) }],
+          structuredContent: stats,
+        };
+      }
+
+      const stageLines = Object.entries(byStage)
+        .filter(([, count]) => count > 0)
+        .map(([stage, count]) => `- **${stage}**: ${count}`);
+
+      const lines = [
+        "# Resumely Job Search Dashboard",
+        `- **Total Applications**: ${totalJobs}`,
+        `- **Resumes**: ${masterCount} master, ${tailoredCount} tailored`,
+        `- **Response Rate**: ${responseRate}%`,
+        "",
+        "## By Stage",
+        ...(stageLines.length > 0 ? stageLines : ["- No applications tracked yet."]),
+      ];
+
+      return { content: [{ type: "text", text: lines.join("\n") }] };
+    }
+  );
+
+  // ── resumely_search_jobs ──────────────────────────────────────────────────
+  server.registerTool(
+    "resumely_search_jobs",
+    {
+      title: "Search Job Applications",
+      description: `Search your tracked job applications by company name, job title, location, or tag keyword.
+
+Supports pagination via limit and offset.`,
+      inputSchema: z.strictObject({
+        query: z.string().min(1).max(200).describe("Keyword to match against company, title, location, or tags"),
+        limit: z.number().int().min(1).max(100).default(20).describe("Maximum results to return"),
+        offset: z.number().int().min(0).default(0).describe("Results to skip for pagination"),
+        response_format: z
+          .enum(ResponseFormat)
+          .default(ResponseFormat.MARKDOWN)
+          .describe("'markdown' for readable text, 'json' for structured data"),
+      }),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
       },
-      required: ["query"],
-      additionalProperties: false,
     },
-    handler: async (args) => {
-      const jobs = await convex.query<Job[]>("jobTracker:getJobApplications", { userId });
-      const q = (args.query as string).toLowerCase();
+    async ({ query, limit, offset, response_format }, ctx) => {
+      const { jobs } = await api.get<{ jobs: JobSummary[] }>("/mcp/jobs", ctx.mcpReq.signal);
+      const q = query.toLowerCase();
 
-      const matches = (jobs || []).filter(
+      const matches = (jobs ?? []).filter(
         (j) =>
           j.company.toLowerCase().includes(q) ||
           j.title.toLowerCase().includes(q) ||
           (j.location && j.location.toLowerCase().includes(q)) ||
-          (j.tags && j.tags.some((t: string) => t.toLowerCase().includes(q)))
+          (j.tags && j.tags.some((t) => t.toLowerCase().includes(q)))
       );
 
-      if (matches.length === 0) {
-        return `No jobs found matching "${args.query}".`;
+      const total = matches.length;
+      let pageItems = matches.slice(offset, offset + limit);
+
+      const render = (items: JobSummary[]) => {
+        const nextOffset = offset + items.length;
+        const hasMore = total > nextOffset;
+        const payload = {
+          query,
+          total,
+          count: items.length,
+          offset,
+          has_more: hasMore,
+          ...(hasMore ? { next_offset: nextOffset } : {}),
+          jobs: items,
+        };
+
+        if (response_format === ResponseFormat.JSON) {
+          return { payload, text: JSON.stringify(payload, null, 2) };
+        }
+
+        const lines = [`# Search Results for "${query}" (${items.length} of ${total})`, ""];
+        if (items.length === 0) {
+          lines.push(`No job applications matched "${query}".`);
+        } else {
+          for (const j of items) {
+            lines.push(
+              `- **[${j.stage.toUpperCase()}] ${j.company} — ${j.title}** (\`${j._id}\`)${
+                j.location ? ` — ${j.location}` : ""
+              }`
+            );
+          }
+          if (hasMore) {
+            lines.push("", `More results available: call again with \`offset=${nextOffset}\`.`);
+          }
+        }
+        return { payload, text: lines.join("\n") };
+      };
+
+      let result = render(pageItems);
+      while (pageItems.length > 1 && result.text.length > CHARACTER_LIMIT) {
+        pageItems = pageItems.slice(0, Math.ceil(pageItems.length / 2));
+        result = render(pageItems);
       }
 
-      const lines = matches.map((j, i) => {
-        const score = j.matchScore != null ? ` | Match: ${j.matchScore}%` : "";
-        return `${i + 1}. [${j.stage.toUpperCase()}] ${j.company} — ${j.title}${j.location ? ` (${j.location})` : ""}${score}\n   ID: ${j._id}`;
-      });
+      if (response_format === ResponseFormat.JSON) {
+        return {
+          content: [{ type: "text", text: result.text }],
+          structuredContent: result.payload,
+        };
+      }
+      return { content: [{ type: "text", text: result.text }] };
+    }
+  );
 
-      return `🔍 Found ${matches.length} result(s) for "${args.query}":\n\n${lines.join("\n\n")}`;
-    },
-  });
-
-  // ── get_upcoming_deadlines ─────────────────────────────────────────────────
-  tools.set("get_upcoming_deadlines", {
-    description: "Get job applications with upcoming deadlines.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        days: {
-          type: "number",
-          description: "Show deadlines within this many days (default: 14)",
-          default: 14,
-        },
+  // ── resumely_get_upcoming_deadlines ───────────────────────────────────────
+  server.registerTool(
+    "resumely_get_upcoming_deadlines",
+    {
+      title: "Get Upcoming Deadlines",
+      description: "List active job applications with deadlines in the next N days (default: 14).",
+      inputSchema: z.strictObject({
+        days: z.number().int().min(1).max(365).default(14).describe("Lookahead window in days"),
+        response_format: z
+          .enum(ResponseFormat)
+          .default(ResponseFormat.MARKDOWN)
+          .describe("'markdown' for readable text, 'json' for structured data"),
+      }),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
       },
-      additionalProperties: false,
     },
-    handler: async (args) => {
-      const jobs = await convex.query<Job[]>("jobTracker:getJobApplications", { userId });
-      const days = (args.days as number) || 14;
-      const cutoff = Date.now() + days * 24 * 60 * 60 * 1000;
+    async ({ days, response_format }, ctx) => {
+      const { jobs } = await api.get<{ jobs: JobSummary[] }>("/mcp/jobs", ctx.mcpReq.signal);
+      const now = Date.now();
+      const cutoff = now + days * 24 * 60 * 60 * 1000;
 
-      const upcoming = (jobs || [])
+      const upcoming = (jobs ?? [])
         .filter(
           (j) =>
-            j.deadline &&
-            j.deadline > Date.now() &&
+            j.deadline != null &&
+            j.deadline > now &&
             j.deadline <= cutoff &&
             j.stage !== "archived" &&
             j.stage !== "rejected"
         )
-        .sort((a, b) => (a.deadline || 0) - (b.deadline || 0));
+        .sort((a, b) => (a.deadline ?? 0) - (b.deadline ?? 0));
 
-      if (upcoming.length === 0) {
-        return `No upcoming deadlines in the next ${days} days. 🎉`;
+      if (response_format === ResponseFormat.JSON) {
+        const payload = { days, count: upcoming.length, jobs: upcoming };
+        return {
+          content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
+          structuredContent: payload,
+        };
       }
 
-      const lines = upcoming.map((j) => {
-        const daysLeft = Math.ceil(((j.deadline || 0) - Date.now()) / (1000 * 60 * 60 * 24));
-        return `⏰ ${j.company} — ${j.title}\n   Deadline: ${new Date(j.deadline!).toLocaleDateString()} (${daysLeft} day${daysLeft === 1 ? "" : "s"} left)\n   ID: ${j._id}`;
-      });
+      if (upcoming.length === 0) {
+        return {
+          content: [{ type: "text", text: `No upcoming deadlines in the next ${days} days.` }],
+        };
+      }
 
-      return `📅 Upcoming Deadlines (next ${days} days):\n\n${lines.join("\n\n")}`;
-    },
-  });
-}
+      const lines = [
+        `# Upcoming Deadlines (next ${days} days)`,
+        "",
+        ...upcoming.map((j) => {
+          const daysLeft = Math.ceil(((j.deadline ?? 0) - now) / (1000 * 60 * 60 * 24));
+          return `- **${j.company} — ${j.title}** (\`${j._id}\`): ${new Date(
+            j.deadline!
+          ).toLocaleDateString()} (${daysLeft} day${daysLeft === 1 ? "" : "s"} left)`;
+        }),
+      ];
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function stageEmoji(stage: string): string {
-  const map: Record<string, string> = {
-    saved: "💾",
-    applied: "📤",
-    interviewing: "🎙️",
-    offered: "🎉",
-    rejected: "❌",
-    archived: "📦",
-  };
-  return map[stage] || "•";
-}
-
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-interface Job {
-  _id: string;
-  company: string;
-  title: string;
-  stage: string;
-  location?: string;
-  deadline?: number;
-  matchScore?: number;
-  tags?: string[];
-}
-
-interface Resume {
-  _id: string;
-  name: string;
-  isMasterResume: boolean;
-  matchScore?: number | null;
+      return { content: [{ type: "text", text: lines.join("\n") }] };
+    }
+  );
 }
