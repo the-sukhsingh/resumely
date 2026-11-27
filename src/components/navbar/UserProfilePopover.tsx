@@ -16,11 +16,12 @@ import {
   LogOutDuo,
   AddCircle,
 } from '@/components/icons';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Terminal } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
 import AgentRulesDialog from '@/components/resume/AgentRulesDialog';
 import BuyCreditsDialog from './BuyCreditsDialog';
+import McpTokensDialog from './McpTokensDialog';
 import { Id } from '../../../convex/_generated/dataModel';
 
 interface UserData {
@@ -39,6 +40,7 @@ interface Props {
 export default function UserProfilePopover({ user, className }: Props) {
   const [open, setOpen] = useState(false);
   const [buyCreditsOpen, setBuyCreditsOpen] = useState(false);
+  const [mcpTokensOpen, setMcpTokensOpen] = useState(false);
   const { theme, setTheme } = useTheme();
 
   const handleNavClick = () => {
@@ -210,6 +212,33 @@ export default function UserProfilePopover({ user, className }: Props) {
                 </button>
               }
             />
+
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                setMcpTokensOpen(true);
+              }}
+              className="w-full group flex items-center justify-between px-2 py-1.5 rounded-xl hover:bg-muted/50 active:scale-[0.99] transition-all cursor-pointer text-left"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="size-7 rounded-lg bg-muted/60 text-muted-foreground group-hover:text-foreground group-hover:bg-muted flex items-center justify-center shrink-0 transition-colors">
+                  <Terminal size={15} />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[12px] font-medium text-foreground tracking-tight leading-snug flex items-center gap-1.5">
+                    <span>MCP &amp; API Keys</span>
+                    <span className="px-1 py-0.2 rounded text-[9px] font-mono font-medium bg-muted text-muted-foreground border border-border/50">
+                      CLI
+                    </span>
+                  </div>
+                  <div className="text-[10px] text-muted-foreground/75 truncate leading-tight">
+                    Connect Claude &amp; terminal agents
+                  </div>
+                </div>
+              </div>
+              <ChevronRight className="size-3.5 text-muted-foreground/35 group-hover:text-foreground/70 group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
+            </button>
           </div>
 
           {/* ── Appearance Segmented Control ── */}
@@ -286,6 +315,9 @@ export default function UserProfilePopover({ user, className }: Props) {
 
       {/* Buy Credits Modal */}
       <BuyCreditsDialog open={buyCreditsOpen} onOpenChange={setBuyCreditsOpen} />
+
+      {/* MCP & API Keys Modal */}
+      <McpTokensDialog userId={user._id} open={mcpTokensOpen} onOpenChange={setMcpTokensOpen} />
     </>
   );
 }
