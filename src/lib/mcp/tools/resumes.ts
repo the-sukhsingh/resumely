@@ -682,6 +682,108 @@ Supports pagination via limit and offset. Use resumely_get_resume with an ID to 
     }
   );
 
+  // ── resumely_update_certifications ────────────────────────────────────────
+  server.registerTool(
+    "resumely_update_certifications",
+    {
+      title: "Update Certifications",
+      description:
+        "Replace (or clear with []) the certifications section of a resume.",
+      inputSchema: z.strictObject({
+        resume_id: z.string().min(1).describe("Resume ID"),
+        certifications: z
+          .array(
+            z.strictObject({
+              id: z.string().min(1).optional(),
+              name: z.string().min(1),
+              issuer: z.string().min(1),
+              date: z.string().nullable().optional(),
+              link: z.url().nullable().optional(),
+            })
+          )
+          .describe("Certifications list (pass [] to remove all certifications)"),
+      }),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+    },
+    async ({ resume_id, certifications }, ctx) => {
+      const normalized = certifications.map((c, idx) => ({
+        id: c.id || `cert-${Date.now()}-${idx}`,
+        name: c.name,
+        issuer: c.issuer,
+        date: c.date ?? null,
+        link: c.link ?? null,
+      }));
+      const res = await api.post<{ success: boolean }>(
+        "/mcp/resumes/update-section",
+        { resumeId: resume_id, section: "certifications", data: normalized },
+        ctx.mcpReq.signal
+      );
+      return {
+        content: [
+          {
+            type: "text",
+            text: `Updated certifications on resume \`${resume_id}\` (${normalized.length} item(s)).`,
+          },
+        ],
+        structuredContent: res,
+      };
+    }
+  );
+
+  // ── resumely_update_achievements ──────────────────────────────────────────
+  server.registerTool(
+    "resumely_update_achievements",
+    {
+      title: "Update Achievements",
+      description:
+        "Replace (or clear with []) the achievements section of a resume.",
+      inputSchema: z.strictObject({
+        resume_id: z.string().min(1).describe("Resume ID"),
+        achievements: z
+          .array(
+            z.strictObject({
+              id: z.string().min(1).optional(),
+              title: z.string().min(1),
+              description: z.string().default(""),
+            })
+          )
+          .describe("Achievements list (pass [] to remove all achievements)"),
+      }),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+    },
+    async ({ resume_id, achievements }, ctx) => {
+      const normalized = achievements.map((a, idx) => ({
+        id: a.id || `ach-${Date.now()}-${idx}`,
+        title: a.title,
+        description: a.description,
+      }));
+      const res = await api.post<{ success: boolean }>(
+        "/mcp/resumes/update-section",
+        { resumeId: resume_id, section: "achievements", data: normalized },
+        ctx.mcpReq.signal
+      );
+      return {
+        content: [
+          {
+            type: "text",
+            text: `Updated achievements on resume \`${resume_id}\` (${normalized.length} item(s)).`,
+          },
+        ],
+        structuredContent: res,
+      };
+    }
+  );
+
   // ── resumely_get_resume_pdf ───────────────────────────────────────────────
   server.registerTool(
     "resumely_get_resume_pdf",
