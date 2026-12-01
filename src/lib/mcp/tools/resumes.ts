@@ -479,6 +479,287 @@ Supports pagination via limit and offset. Use resumely_get_resume with an ID to 
     }
   );
 
+  // ── resumely_update_projects ──────────────────────────────────────────────
+  server.registerTool(
+    "resumely_update_projects",
+    {
+      title: "Replace Resume Projects",
+      description:
+        "Replace the entire projects section of a resume with an exact ordered list of projects.",
+      inputSchema: z.strictObject({
+        resume_id: z.string().min(1).describe("Resume ID"),
+        projects: z
+          .array(
+            z.strictObject({
+              id: z.string().min(1).optional(),
+              name: z.string().min(1),
+              description: z.string().min(1),
+              technologies: z.array(z.string().min(1)).default([]),
+              link: z.url().optional(),
+              bullets: z.array(z.string().min(1)).default([]),
+            })
+          )
+          .describe("Ordered list of projects to set on the resume"),
+      }),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+    },
+    async ({ resume_id, projects }, ctx) => {
+      const normalized = projects.map((p, idx) => ({
+        id: p.id || `proj-${Date.now()}-${idx}`,
+        name: p.name,
+        description: p.description,
+        technologies: p.technologies,
+        link: p.link ?? null,
+        bullets: p.bullets,
+      }));
+
+      const res = await api.post<{ success: boolean }>(
+        "/mcp/resumes/update-section",
+        { resumeId: resume_id, section: "projects", data: normalized },
+        ctx.mcpReq.signal
+      );
+
+      return {
+        content: [
+          {
+            type: "text",
+            text: `Replaced projects on resume \`${resume_id}\` (${normalized.length} project(s): ${normalized.map((p) => p.name).join(", ")}).`,
+          },
+        ],
+        structuredContent: res,
+      };
+    }
+  );
+
+  // ── resumely_update_project ───────────────────────────────────────────────
+  server.registerTool(
+    "resumely_update_project",
+    {
+      title: "Update Project",
+      description:
+        "Update an existing project on a resume, matched by project_id or project_name.",
+      inputSchema: z.strictObject({
+        resume_id: z.string().min(1).describe("Resume ID"),
+        project_id: z.string().min(1).optional().describe("Existing project ID"),
+        project_name: z
+          .string()
+          .min(1)
+          .optional()
+          .describe("Existing project name (case-insensitive fallback if project_id omitted)"),
+        name: z.string().min(1).optional().describe("New project name"),
+        description: z.string().min(1).optional().describe("New project description"),
+        technologies: z.array(z.string().min(1)).optional().describe("New technologies list"),
+        link: z.url().nullable().optional().describe("New project URL (or null to clear)"),
+        bullets: z.array(z.string().min(1)).optional().describe("New bullet points"),
+      }),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+    },
+    async ({ resume_id, project_id, project_name, ...updates }, ctx) => {
+      if (!project_id && !project_name) {
+        throw new Error("Provide either 'project_id' or 'project_name' to identify the project.");
+      }
+
+      const { resume } = await api.get<{ resume: ResumeDetail }>(
+        `/mcp/resumes/get?id=${encodeURIComponent(resume_id)}`,
+        ctx.mcpReq.signal
+      );
+
+      const projects = resume.projects ?? [];
+      const targetIdx = projects.findIndex((p) =>
+        project_id
+          ? p.id === project_id
+          : p.name.trim().toLowerCase() === project_name!.trim().toLowerCase()
+      );
+
+      if (targetIdx === -1) {
+        throw new Error(
+          `Project not found on resume '${resume_id}' (${project_id ?? project_name}).`
+        );
+      }
+
+      const existing = projects[targetIdx];
+      const merged = {
+        ...existing,
+        ...(updates.name !== undefined ? { name: updates.name } : {}),
+        ...(updates.description !== undefined ? { description: updates.description } : {}),
+        ...(updates.technologies !== undefined ? { technologies: updates.technologies } : {}),
+        ...(updates.link !== undefined ? { link: updates.link } : {}),
+        ...(updates.bullets !== undefined ? { bullets: updates.bullets } : {}),
+      };
+
+      const nextProjects = [...projects];
+      nextProjects[targetIdx] = merged;
+
+      const res = await api.post<{ success: boolean }>(
+        "/mcp/resumes/update-section",
+        { resumeId: resume_id, section: "projects", data: nextProjects },
+        ctx.mcpReq.signal
+      );
+
+      return {
+        content: [
+          {
+            type: "text",
+            text: `Updated project **${merged.name}** on resume \`${resume_id}\`.`,
+          },
+        ],
+        structuredContent: res,
+      };
+    }
+  );
+
+  // ── resumely_delete_project ───────────────────────────────────────────────
+  server.registerTool(
+    "resumely_delete_project",
+    {
+      title: "Delete Project",
+      description:
+        "Remove a project from a resume, matched by project_id or project_name.",
+      inputSchema: z.strictObject({
+        resume_id: z.string().min(1).describe("Resume ID"),
+        project_id: z.string().min(1).optional().describe("Project ID to remove"),
+        project_name: z
+          .string()
+          .min(1)
+          .optional()
+          .describe("Project name to remove (case-insensitive)"),
+      }),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+    },
+    async ({ resume_id, project_id, project_name }, ctx) => {
+      if (!project_id && !project_name) {
+        throw new Error("Provide either 'project_id' or 'project_name' to identify the project.");
+      }
+
+      const { resume } = await api.get<{ resume: ResumeDetail }>(
+        `/mcp/resumes/get?id=${encodeURIComponent(resume_id)}`,
+        ctx.mcpReq.signal
+      );
+
+      const projects = resume.projects ?? [];
+      const filtered = projects.filter((p) =>
+        project_id
+          ? p.id !== project_id
+          : p.name.trim().toLowerCase() !== project_name!.trim().toLowerCase()
+      );
+
+      if (filtered.length === projects.length) {
+        throw new Error(
+          `Project not found on resume '${resume_id}' (${project_id ?? project_name}).`
+        );
+      }
+
+      const res = await api.post<{ success: boolean }>(
+        "/mcp/resumes/update-section",
+        { resumeId: resume_id, section: "projects", data: filtered },
+        ctx.mcpReq.signal
+      );
+
+      return {
+        content: [
+          {
+            type: "text",
+            text: `Removed project \`${project_id ?? project_name}\` from resume \`${resume_id}\`. Remaining: ${filtered.length}.`,
+          },
+        ],
+        structuredContent: res,
+      };
+    }
+  );
+
+  // ── resumely_get_resume_pdf ───────────────────────────────────────────────
+  server.registerTool(
+    "resumely_get_resume_pdf",
+    {
+      title: "Get Resume PDF",
+      description:
+        "Render a resume version to a PDF buffer, returning page count, byte size, template used, and optionally saving to disk or returning base64.",
+      inputSchema: z.strictObject({
+        resume_id: z.string().min(1).describe("Resume version ID"),
+        template: z
+          .enum(["classic", "latex", "two-column"])
+          .optional()
+          .describe("Optional PDF template override (defaults to resume settings layout)"),
+        save_to_path: z
+          .string()
+          .min(1)
+          .optional()
+          .describe("Optional local file path to write the rendered PDF"),
+        include_base64: z
+          .boolean()
+          .default(false)
+          .describe("Include base64-encoded PDF bytes in the response (default: false)"),
+      }),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+    },
+    async ({ resume_id, template, save_to_path, include_base64 }, ctx) => {
+      const { resume } = await api.get<{ resume: ResumeDetail }>(
+        `/mcp/resumes/get?id=${encodeURIComponent(resume_id)}`,
+        ctx.mcpReq.signal
+      );
+
+      const { renderResumePdfBuffer } = await import("../../pdf/render-pdf-buffer");
+      const { buffer, pageCount, template: usedTemplate } = await renderResumePdfBuffer(
+        resume as unknown as Parameters<typeof renderResumePdfBuffer>[0],
+        template
+      );
+
+      let savedPath: string | null = null;
+      if (save_to_path) {
+        const fs = await import("node:fs/promises");
+        const path = await import("node:path");
+        const resolved = path.resolve(save_to_path);
+        await fs.mkdir(path.dirname(resolved), { recursive: true });
+        await fs.writeFile(resolved, buffer);
+        savedPath = resolved;
+      }
+
+      const result = {
+        resumeId: resume_id,
+        name: resume.name,
+        template: usedTemplate,
+        pageCount,
+        sizeBytes: buffer.byteLength,
+        ...(savedPath ? { savedPath } : {}),
+        ...(include_base64 ? { pdfBase64: buffer.toString("base64") } : {}),
+      };
+
+      return {
+        content: [
+          {
+            type: "text",
+            text:
+              `Rendered PDF for **${resume.name}** (\`${resume_id}\`): ` +
+              `**${pageCount} page(s)**, ${buffer.byteLength} bytes, template \`${usedTemplate}\`` +
+              (savedPath ? `, saved to \`${savedPath}\`` : "") +
+              ".",
+          },
+        ],
+        structuredContent: result,
+      };
+    }
+  );
+
   // ── resumely_tailor_resume_for_job ────────────────────────────────────────
   server.registerTool(
     "resumely_tailor_resume_for_job",
