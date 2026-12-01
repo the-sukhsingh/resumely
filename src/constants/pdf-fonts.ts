@@ -333,33 +333,25 @@ export const normalizeFontFamily = (font?: string | null): SupportedResumeFont =
 
 let fontsRegistered = false;
 
-const resolveFontList = (fonts: PdfFont[]): PdfFont[] => {
-  if (typeof window === 'undefined' && typeof process !== 'undefined' && process.cwd) {
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const path = require('path');
-      return fonts.map((f) => ({
-        ...f,
-        src: typeof f.src === 'string' && f.src.startsWith('/')
-          ? path.resolve(process.cwd(), 'public', f.src.slice(1))
-          : f.src,
-      }));
-    } catch {
-      return fonts;
-    }
-  }
-  return fonts;
-};
-
-export const registerResumeFonts = (FontModule: { register: (config: { family: string; fonts: PdfFont[] }) => void }) => {
+export const registerResumeFonts = (
+  FontModule: { register: (config: { family: string; fonts: PdfFont[] }) => void },
+  resolveSrc?: (src: string) => string
+) => {
   if (fontsRegistered) return;
+  const mapFonts = (fonts: PdfFont[]): PdfFont[] =>
+    resolveSrc
+      ? fonts.map((f) => ({
+          ...f,
+          src: typeof f.src === "string" ? resolveSrc(f.src) : f.src,
+        }))
+      : fonts;
   try {
-    FontModule.register({ family: "Times New Roman", fonts: resolveFontList(TIMES_NEW_ROMAN_FONT) });
-    FontModule.register({ family: "Inter", fonts: resolveFontList(INTER_FONT) });
-    FontModule.register({ family: "Roboto", fonts: resolveFontList(ROBOTO_FONT) });
-    FontModule.register({ family: "Merriweather", fonts: resolveFontList(MERRIWEATHER_FONT) });
-    FontModule.register({ family: "Lato", fonts: resolveFontList(LATO_FONT) });
-    FontModule.register({ family: "Source Serif 4", fonts: resolveFontList(SOURCE_SERIF_4_FONT) });
+    FontModule.register({ family: "Times New Roman", fonts: mapFonts(TIMES_NEW_ROMAN_FONT) });
+    FontModule.register({ family: "Inter", fonts: mapFonts(INTER_FONT) });
+    FontModule.register({ family: "Roboto", fonts: mapFonts(ROBOTO_FONT) });
+    FontModule.register({ family: "Merriweather", fonts: mapFonts(MERRIWEATHER_FONT) });
+    FontModule.register({ family: "Lato", fonts: mapFonts(LATO_FONT) });
+    FontModule.register({ family: "Source Serif 4", fonts: mapFonts(SOURCE_SERIF_4_FONT) });
     fontsRegistered = true;
   } catch (e) {
     console.warn("Failed to register some resume fonts:", e);
