@@ -15,8 +15,10 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://resumely.tech";
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://beta.resumely.tech'),
+  metadataBase: new URL(APP_URL),
   title: {
     default: "Resumely - Create Resume that stands out",
     template: "%s | Resumely"
@@ -65,7 +67,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     creator: '@thesukhjitbajwa',
     title: 'Resumely - Create Resume that stands out',
-    images: [`${process.env.NEXT_PUBLIC_APP_URL || 'https://beta.resumely.tech'}/og-image.png`],
+    images: [`${APP_URL}/og-image.png`],
     description: 'Build a professional, ATS-friendly resume in minutes. Features live preview, customizable templates, and instant PDF download.',
   },
   robots: {

@@ -74,7 +74,7 @@ export default function McpPage() {
   const origin =
     typeof window !== 'undefined'
       ? window.location.origin
-      : 'https://beta.resumely.tech';
+      : 'https://resumely.tech';
   const mcpUrl = `${origin}/api/mcp`;
 
   const handleCreate = async (e: React.FormEvent) => {

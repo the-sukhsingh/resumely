@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       resume.summary ||
       `View ${candidateName}'s professional resume on Resumely. ATS-friendly formatting and live preview.`;
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://beta.resumely.tech';
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://resumely.tech';
     const pageUrl = `${appUrl}/r/${id}`;
 
     return {
