@@ -55,7 +55,6 @@ export const createToken = mutation({
     return {
       id,
       token: rawToken,
-      tokenPrefix,
       name: cleanName,
       createdAt,
     };
@@ -76,7 +75,6 @@ export const listTokens = query({
     return tokens.map((t) => ({
       _id: t._id,
       name: t.name,
-      tokenPrefix: t.tokenPrefix,
       lastUsedAt: t.lastUsedAt ?? null,
       createdAt: t.createdAt,
       revokedAt: t.revokedAt ?? null,

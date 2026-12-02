@@ -287,10 +287,9 @@ export default function McpPage() {
               <div className="rounded-2xl border border-border/70 bg-card/50 backdrop-blur-xs shadow-xs overflow-hidden">
                 {/* Desktop Table Header */}
                 <div className="hidden md:grid grid-cols-12 gap-4 px-5 py-2.5 border-b border-border/60 bg-muted/20 text-[11px] font-medium text-muted-foreground">
-                  <div className="col-span-4">Name</div>
-                  <div className="col-span-3">Key Prefix</div>
-                  <div className="col-span-2">Created</div>
-                  <div className="col-span-2">Last Used</div>
+                  <div className="col-span-5">Name</div>
+                  <div className="col-span-3">Created</div>
+                  <div className="col-span-3">Last Used</div>
                   <div className="col-span-1 text-right">Actions</div>
                 </div>
 
@@ -319,14 +318,10 @@ export default function McpPage() {
                               <div className="text-sm font-medium text-foreground truncate">
                                 {t.name}
                               </div>
-                              <div className="text-[11px] font-mono text-muted-foreground flex flex-wrap items-center gap-x-2">
-                                <span>{t.tokenPrefix}</span>
-                                <span>·</span>
-                                <span>
-                                  {t.lastUsedAt
-                                    ? `Used ${formatDistanceToNow(t.lastUsedAt, { addSuffix: true })}`
-                                    : `Created ${formatDistanceToNow(t.createdAt, { addSuffix: true })}`}
-                                </span>
+                              <div className="text-[11px] text-muted-foreground">
+                                {t.lastUsedAt
+                                  ? `Used ${formatDistanceToNow(t.lastUsedAt, { addSuffix: true })}`
+                                  : `Created ${formatDistanceToNow(t.createdAt, { addSuffix: true })}`}
                               </div>
                             </div>
                           </div>
@@ -335,7 +330,7 @@ export default function McpPage() {
                             title="Revoke API key?"
                             description={
                               <>
-                                Clients using <strong className="text-foreground">{t.name}</strong> ({t.tokenPrefix}) will immediately lose access.
+                                Clients using <strong className="text-foreground">{t.name}</strong> will immediately lose access.
                               </>
                             }
                             confirmText="Revoke Key"
@@ -356,7 +351,7 @@ export default function McpPage() {
 
                         {/* Desktop Table Row (>= md) */}
                         <div className="hidden md:grid grid-cols-12 gap-4 items-center">
-                          <div className="col-span-4 flex items-center gap-3 min-w-0">
+                          <div className="col-span-5 flex items-center gap-3 min-w-0">
                             <div className="size-8 rounded-xl bg-muted/60 text-foreground flex items-center justify-center shrink-0">
                               <KeyRound className="size-3.5" />
                             </div>
@@ -365,17 +360,11 @@ export default function McpPage() {
                             </span>
                           </div>
 
-                          <div className="col-span-3 min-w-0">
-                            <code className="text-xs font-mono text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-md border border-border/40">
-                              {t.tokenPrefix}
-                            </code>
-                          </div>
-
-                          <div className="col-span-2 text-xs text-muted-foreground truncate">
+                          <div className="col-span-3 text-xs text-muted-foreground truncate">
                             {formatDistanceToNow(t.createdAt, { addSuffix: true })}
                           </div>
 
-                          <div className="col-span-2 text-xs text-muted-foreground truncate">
+                          <div className="col-span-3 text-xs text-muted-foreground truncate">
                             {t.lastUsedAt
                               ? formatDistanceToNow(t.lastUsedAt, { addSuffix: true })
                               : 'Never'}
@@ -386,7 +375,7 @@ export default function McpPage() {
                               title="Revoke API key?"
                               description={
                                 <>
-                                  Clients using <strong className="text-foreground">{t.name}</strong> ({t.tokenPrefix}) will immediately lose access.
+                                  Clients using <strong className="text-foreground">{t.name}</strong> will immediately lose access.
                                 </>
                               }
                               confirmText="Revoke Key"
