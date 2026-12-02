@@ -20,7 +20,6 @@ import {
   ChevronDown,
   ChevronUp,
   Loader2,
-  ScanSearch,
   Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -354,10 +353,6 @@ export default function AtsCheckerPage() {
                   <h1 className="text-base sm:text-lg font-semibold tracking-tight text-foreground">
                     ATS Resume Checker
                   </h1>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10">
-                    <ScanSearch className="size-3" />
-                    <span>AI Powered</span>
-                  </span>
                 </div>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   Upload any PDF resume for an instant AI ATS readiness score, strengths breakdown, and tailored improvement plan

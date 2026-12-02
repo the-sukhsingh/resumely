@@ -17,7 +17,6 @@ import { formatDistanceToNow } from 'date-fns';
 import {
   Check,
   Copy,
-  KeyRound,
   Loader2,
   Plus,
   Sparkles,
@@ -51,9 +50,6 @@ export default function McpPage() {
           className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-6 text-center"
         >
           <div className="w-full max-w-sm rounded-3xl border border-border/60 bg-card/50 backdrop-blur-xl p-6 space-y-4 shadow-xs">
-            <div className="size-10 rounded-2xl bg-muted/60 text-foreground flex items-center justify-center mx-auto">
-              <KeyRound className="size-4.5" />
-            </div>
             <div className="space-y-1">
               <h1 className="text-base font-semibold tracking-tight">MCP Access</h1>
               <p className="text-xs text-muted-foreground leading-relaxed">
@@ -217,7 +213,7 @@ export default function McpPage() {
                     onChange={(e) => setKeyName(e.target.value)}
                     placeholder="Key name (e.g. Cursor)"
                     maxLength={64}
-                    className="w-full sm:w-52 text-xs px-4 py-2 rounded-full bg-card/80 border border-border/70 focus:outline-none focus:ring-1 focus:ring-foreground/25 focus:border-foreground/30 text-foreground placeholder:text-muted-foreground/60 transition-colors"
+                    className="w-full sm:w-52 text-xs px-4 py-2.5 rounded-full bg-card/80 border border-border/70 focus:outline-none focus:ring-1 focus:ring-foreground/25 focus:border-foreground/30 text-foreground placeholder:text-muted-foreground/60 transition-colors"
                   />
                   <ColoredButton
                     type="submit"
@@ -273,6 +269,59 @@ export default function McpPage() {
               </section>
             )}
 
+              {/* ─── Single Tabbed Connect Card ─── */}
+              <section className="space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Connect
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => copyText(mcpUrl, 'url')}
+                    className="inline-flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  >
+                    {copiedType === 'url' ? (
+                      <Check className="size-3 text-emerald-500" />
+                    ) : (
+                      <Copy className="size-3" />
+                    )}
+                    <span>{mcpUrl}</span>
+                  </button>
+                </div>
+
+                <div className="rounded-3xl border border-border/60 bg-card/40 backdrop-blur-xl p-4 sm:p-5 space-y-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <AnimatedSwitcher<ConnectTab>
+                      size="sm"
+                      value={connectTab}
+                      onChange={setConnectTab}
+                      items={[
+                        { value: 'cli', label: 'Claude Code' },
+                        { value: 'json', label: 'JSON Config' },
+                        { value: 'prompt', label: 'Agent Prompt', },
+                      ]}
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => copyText(activeSnippet, 'snippet')}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-muted/60 hover:bg-muted transition-colors cursor-pointer"
+                    >
+                      {copiedType === 'snippet' ? (
+                        <Check className="size-3 text-emerald-500" />
+                      ) : (
+                        <Copy className="size-3" />
+                      )}
+                      <span>{copiedType === 'snippet' ? 'Copied' : 'Copy'}</span>
+                    </button>
+                  </div>
+
+                  <pre className="rounded-2xl bg-background/70 border border-border/50 p-4 text-[11px] font-mono overflow-x-auto leading-relaxed whitespace-pre-wrap break-all">
+                    {activeSnippet}
+                  </pre>
+                </div>
+              </section>
+
             {/* ─── Active API Keys Table (matches /resume & /tracker) ─── */}
             <section className="space-y-3">
               <div className="flex items-center justify-between px-1">
@@ -311,9 +360,7 @@ export default function McpPage() {
                         {/* Mobile Layout (< md) */}
                         <div className="flex md:hidden items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="size-8 rounded-xl bg-muted/60 text-foreground flex items-center justify-center shrink-0">
-                              <KeyRound className="size-3.5" />
-                            </div>
+
                             <div className="min-w-0">
                               <div className="text-sm font-medium text-foreground truncate">
                                 {t.name}
@@ -352,9 +399,6 @@ export default function McpPage() {
                         {/* Desktop Table Row (>= md) */}
                         <div className="hidden md:grid grid-cols-12 gap-4 items-center">
                           <div className="col-span-5 flex items-center gap-3 min-w-0">
-                            <div className="size-8 rounded-xl bg-muted/60 text-foreground flex items-center justify-center shrink-0">
-                              <KeyRound className="size-3.5" />
-                            </div>
                             <span className="text-sm font-medium text-foreground truncate tracking-tight">
                               {t.name}
                             </span>
@@ -401,58 +445,7 @@ export default function McpPage() {
               </div>
             </section>
 
-            {/* ─── Single Tabbed Connect Card ─── */}
-            <section className="space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Connect
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => copyText(mcpUrl, 'url')}
-                  className="inline-flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                >
-                  {copiedType === 'url' ? (
-                    <Check className="size-3 text-emerald-500" />
-                  ) : (
-                    <Copy className="size-3" />
-                  )}
-                  <span>{mcpUrl}</span>
-                </button>
-              </div>
-
-              <div className="rounded-3xl border border-border/60 bg-card/40 backdrop-blur-xl p-4 sm:p-5 space-y-3.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <AnimatedSwitcher<ConnectTab>
-                    size="sm"
-                    value={connectTab}
-                    onChange={setConnectTab}
-                    items={[
-                      { value: 'cli', label: 'Claude Code' },
-                      { value: 'json', label: 'JSON Config' },
-                      { value: 'prompt', label: 'Agent Prompt', icon: Sparkles },
-                    ]}
-                  />
-
-                  <button
-                    type="button"
-                    onClick={() => copyText(activeSnippet, 'snippet')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-muted/60 hover:bg-muted transition-colors cursor-pointer"
-                  >
-                    {copiedType === 'snippet' ? (
-                      <Check className="size-3 text-emerald-500" />
-                    ) : (
-                      <Copy className="size-3" />
-                    )}
-                    <span>{copiedType === 'snippet' ? 'Copied' : 'Copy'}</span>
-                  </button>
-                </div>
-
-                <pre className="rounded-2xl bg-background/70 border border-border/50 p-4 text-[11px] font-mono overflow-x-auto leading-relaxed whitespace-pre-wrap break-all">
-                  {activeSnippet}
-                </pre>
-              </div>
-            </section>
+         
           </div>
         )}
       </main>
