@@ -9,6 +9,7 @@
  */
 
 import type * as ai from "../ai.js";
+import type * as ats from "../ats.js";
 import type * as chatHistory from "../chatHistory.js";
 import type * as feedback from "../feedback.js";
 import type * as http from "../http.js";
@@ -27,6 +28,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   ai: typeof ai;
+  ats: typeof ats;
   chatHistory: typeof chatHistory;
   feedback: typeof feedback;
   http: typeof http;
