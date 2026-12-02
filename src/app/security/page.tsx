@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function SecurityPage() {
   return (
     <div className="min-h-screen bg-background text-neutral-900 dark:text-neutral-100 flex flex-col justify-between transition-colors duration-200">
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-20 w-full">
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-20 w-full">
         {/* Navigation Breadcrumb */}
         <Link
           href="/"
