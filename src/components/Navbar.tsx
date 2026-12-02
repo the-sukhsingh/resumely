@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ModeToggle } from "./theme/ThemeToggle";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
-import { Menu, LogOut, CreditCard, FileText, Briefcase } from "lucide-react";
+import { Menu, LogOut, CreditCard, FileText, Briefcase, Terminal, ScanSearch } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePathname } from "next/navigation";
 import ColoredButton from "./custom/colored-button";
@@ -34,9 +34,18 @@ const Navbar = () => {
     }, []);
 
     const links = [
-        { href: "/resume", label: "Resumes", icon: FileText },
-        { href: "/tracker", label: "Job Tracker", icon: Briefcase },
+        ...(isAuthenticated
+            ? [
+                  { href: "/resume", label: "Resumes", icon: FileText },
+                  { href: "/tracker", label: "Job Tracker", icon: Briefcase },
+              ]
+            : []),
+        { href: "/mcp", label: "MCP", icon: Terminal },
+        { href: "/ats", label: "ATS", icon: ScanSearch },
     ];
+
+    const activeHref =
+        links.find((link) => pathname === link.href || pathname.startsWith(`${link.href}/`))?.href ?? "";
 
     if (pathname.startsWith("/r/") || pathname.startsWith("/resume/view/")) {
         return null;
@@ -62,23 +71,18 @@ const Navbar = () => {
                     </Link>
 
                     {/* Desktop Links Switcher */}
-                    {isAuthenticated && (
-                        <>
-                            {user && <WorkspaceWarmer userId={user._id} />}
-                            <div className="hidden md:flex items-center absolute left-1/2 -translate-x-1/2">
-                                <AnimatedSwitcher
-                                    value={pathname.startsWith("/tracker") ? "/tracker" : pathname.startsWith("/resume") ? "/resume" : ""}
-                                    layoutId="navbar-tab-indicator"
-                                    items={links.map((link) => ({
-                                        value: link.href,
-                                        label: link.label,
-                                        // icon: link.icon,
-                                        href: link.href,
-                                    }))}
-                                />
-                            </div>
-                        </>
-                    )}
+                    {isAuthenticated && user && <WorkspaceWarmer userId={user._id} />}
+                    <div className="hidden md:flex items-center absolute left-1/2 -translate-x-1/2">
+                        <AnimatedSwitcher
+                            value={activeHref}
+                            layoutId="navbar-tab-indicator"
+                            items={links.map((link) => ({
+                                value: link.href,
+                                label: link.label,
+                                href: link.href,
+                            }))}
+                        />
+                    </div>
 
                     {/* Right side: auth / mobile menu */}
                     <div className="flex items-center gap-2 sm:gap-4">
@@ -96,83 +100,83 @@ const Navbar = () => {
                                 </PopoverTrigger>
                                 <PopoverContent className="w-[calc(100vw-2rem)] p-4 mt-2 border-border/50 shadow-2xl rounded-3xl bg-background/95 backdrop-blur-xl" align="end">
                                     <div className="space-y-4">
+                                        <div className="grid grid-cols-1 gap-1">
+                                            {links.map((link) => {
+                                                const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(`${link.href}/`));
+                                                const Icon = link.icon;
+                                                return (
+                                                    <Link
+                                                        key={link.href}
+                                                        href={link.href}
+                                                        prefetch={true}
+                                                        onClick={() => setMobileMenuOpen(false)}
+                                                        className={cn(
+                                                            "flex items-center gap-3 px-4 py-3 rounded-2xl transition-colors font-medium text-sm",
+                                                            isActive
+                                                                ? "text-foreground bg-muted/60 font-semibold"
+                                                                : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                                                        )}
+                                                    >
+                                                        <Icon className="size-4 shrink-0" />
+                                                        <span>{link.label}</span>
+                                                    </Link>
+                                                );
+                                            })}
+                                        </div>
+
                                         {isAuthenticated && user ? (
-                                            <>
-                                                <div className="grid grid-cols-1 gap-1">
-                                                    {links.map((link) => {
-                                                        const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
-                                                        const Icon = link.icon;
-                                                        return (
-                                                            <Link
-                                                                key={link.href}
-                                                                href={link.href}
-                                                                prefetch={true}
-                                                                onClick={() => setMobileMenuOpen(false)}
-                                                                className={cn(
-                                                                    "flex items-center gap-3 px-4 py-3 rounded-2xl transition-colors font-medium text-sm",
-                                                                    isActive
-                                                                        ? "text-foreground bg-muted/60 font-semibold"
-                                                                        : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-                                                                )}
-                                                            >
-                                                                <Icon className="size-4 shrink-0" />
-                                                                <span>{link.label}</span>
-                                                            </Link>
-                                                        );
-                                                    })}
+                                            <div className="pt-4 border-t border-border/50">
+                                                <div className="flex items-center gap-4 mb-4 px-3">
+                                                    <Avatar className="h-10 w-10 rounded-full border border-border">
+                                                        <AvatarImage src={user?.picture} />
+                                                        <AvatarFallback className="bg-primary/5 text-primary font-bold">
+                                                            {user?.name?.charAt(0).toUpperCase() || "U"}
+                                                        </AvatarFallback>
+                                                    </Avatar>
+                                                    <div className="flex-1 min-w-0">
+                                                        <div className="text-sm font-semibold truncate">{user?.name}</div>
+                                                        <div className="text-xs text-muted-foreground truncate">{user?.email}</div>
+                                                    </div>
                                                 </div>
 
-                                                <div className="pt-4 border-t border-border/50">
-                                                    <div className="flex items-center gap-4 mb-4 px-3">
-                                                        <Avatar className="h-10 w-10 rounded-full border border-border">
-                                                            <AvatarImage src={user?.picture} />
-                                                            <AvatarFallback className="bg-primary/5 text-primary font-bold">
-                                                                {user?.name?.charAt(0).toUpperCase() || "U"}
-                                                            </AvatarFallback>
-                                                        </Avatar>
-                                                        <div className="flex-1 min-w-0">
-                                                            <div className="text-sm font-semibold truncate">{user?.name}</div>
-                                                            <div className="text-xs text-muted-foreground truncate">{user?.email}</div>
-                                                        </div>
-                                                    </div>
-
-                                                    <div className="flex items-center justify-between p-3.5 mb-3 mx-1 rounded-2xl bg-muted/30 border border-border/50">
-                                                        <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Credits</span>
-                                                        <span className="text-sm font-semibold">{user?.credits ?? 0}</span>
-                                                    </div>
-
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            setMobileMenuOpen(false);
-                                                            setBuyCreditsOpen(true);
-                                                        }}
-                                                        className="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors font-medium text-sm mb-1 cursor-pointer"
-                                                    >
-                                                        <CreditCard className="size-4 shrink-0 text-amber-500" />
-                                                        <span>Buy Credits</span>
-                                                    </button>
-
-                                                    <Button
-                                                        variant="ghost"
-                                                        className="w-full rounded-2xl gap-2 justify-start h-11 px-4 text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                                                        onClick={() => {
-                                                            setMobileMenuOpen(false);
-                                                            signOut();
-                                                        }}
-                                                    >
-                                                        <LogOut className="h-4 w-4" />
-                                                        Sign Out
-                                                    </Button>
+                                                <div className="flex items-center justify-between p-3.5 mb-3 mx-1 rounded-2xl bg-muted/30 border border-border/50">
+                                                    <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Credits</span>
+                                                    <span className="text-sm font-semibold">{user?.credits ?? 0}</span>
                                                 </div>
-                                            </>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setMobileMenuOpen(false);
+                                                        setBuyCreditsOpen(true);
+                                                    }}
+                                                    className="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors font-medium text-sm mb-1 cursor-pointer"
+                                                >
+                                                    <CreditCard className="size-4 shrink-0 text-amber-500" />
+                                                    <span>Buy Credits</span>
+                                                </button>
+
+                                                <Button
+                                                    variant="ghost"
+                                                    className="w-full rounded-2xl gap-2 justify-start h-11 px-4 text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                                                    onClick={() => {
+                                                        setMobileMenuOpen(false);
+                                                        signOut();
+                                                    }}
+                                                >
+                                                    <LogOut className="h-4 w-4" />
+                                                    Sign Out
+                                                </Button>
+                                            </div>
                                         ) : (
-                                            <Button variant="neo" className="w-full rounded-full h-12 text-sm font-semibold" onClick={() => {
-                                                setMobileMenuOpen(false);
-                                                signIn("google");
-                                            }}>
-                                                Get Started
-                                            </Button>
+                                            <div className="pt-3 border-t border-border/50">
+                                                <Button variant="neo" className="w-full rounded-full h-12 text-sm font-semibold" onClick={() => {
+                                                    setMobileMenuOpen(false);
+                                                    signIn("google");
+                                                }}>
+                                                    Get Started
+                                                </Button>
+                                            </div>
                                         )}
                                     </div>
                                 </PopoverContent>

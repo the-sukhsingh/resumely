@@ -44,6 +44,8 @@ export default function AnimatedSwitcher<T extends string = string>({
     height: number;
   } | null>(null);
 
+  const itemsKey = items.map((item) => item.value).join('|');
+
   useEffect(() => {
     const activeEl = itemRefs.current.get(value);
     const containerEl = containerRef.current;
@@ -68,7 +70,7 @@ export default function AnimatedSwitcher<T extends string = string>({
 
     window.addEventListener('resize', updatePill);
     return () => window.removeEventListener('resize', updatePill);
-  }, [value]);
+  }, [value, itemsKey]);
 
   const sizeClasses = {
     sm: 'px-2.5 py-1 text-[11px] gap-1',
