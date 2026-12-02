@@ -1,0 +1,84 @@
+# Resumely
+
+> The ATS-first career engineering ledger. Store your verified career record once, calibrate role-tailored resumes and synchronized cover letters against real job descriptions in seconds, export single-column vector PDFs, and track applications from submission to offer.
+
+- **Official Website:** https://resumely.tech
+- **Product Type:** SaaS Web Application (Resume Builder, ATS Calibration & Job Application Tracker)
+- **Contact & Support:** sukhaji65@gmail.com
+- **Creator:** Sukhjit Singh (https://www.sukhjitsingh.me | https://x.com/thesukhjitbajwa)
+
+## The Problem Resumely Solves
+
+Job seekers applying to technical and high-impact roles often waste hours manually copy-pasting across document versions, struggle with decorative multi-column templates that break Applicant Tracking System (ATS) parsers (such as Greenhouse, Workday, and Lever), or rely on generic AI chatbots that invent fake metrics and rewrite their natural voice.
+
+Resumely keeps one verified Master Career Ledger and constrains every tailored draft strictly to the user's real accomplishments—delivering ATS-compliant single-column vector PDFs without metric fabrication or watermarks.
+
+## Target Audience
+
+- Software engineers, infrastructure engineers, full-stack developers, and technical leads
+- Product managers, data scientists, marketers, and job seekers targeting ATS-screened roles
+- Candidates managing active job searches across multiple role tracks who want version-locked snapshots per application
+
+## Main Features
+
+- **Master Career Ledger:** One verified career record parsed from an existing resume (PDF, DOCX, or Markdown) or LinkedIn work experience. Tailor role-specific versions in seconds without manual copy-pasting.
+- **Target Roles & Spaces:** Organize accomplishments, metrics, and skills by target role or domain across multiple career tracks and branches.
+- **Rubric & Skill Matcher:** Score competency match against any job description using an ATS rubric and keyword scan.
+- **Google XYZ Calibrator:** Re-rank and refine passive bullets into quantified XYZ impact strictly constrained to verified accomplishments.
+- **Section-Focused Copilot:** Refine resume bullets in real time while preserving your natural phrasing and technical contributions.
+- **Vector PDF Engine:** Compile single-column, sanitized vector PDFs built for ATS parsers (no scripts, macros, or watermarks), alongside plaintext Markdown and raw LaTeX source exports.
+- **Matched Cover Letters:** Generate cover letters with matching typography and tone synchronized with the tailored resume.
+- **Visual Job Tracker:** Manage job applications from saved role to applied, interviewing, and final offer in Kanban board or list views (`/tracker`).
+- **Snapshot Memory:** Lock the exact resume version (with SHA-256 hash) submitted for each role.
+- **Free ATS Resume Checker:** Upload any PDF resume (up to 10MB) with an optional job description on `/ats` for an instant AI ATS readiness score and 4-axis rubric breakdown—no account required for the initial score and strengths check.
+- **MCP Integration:** Connect Resumely to Claude Code, Cursor, or any Model Context Protocol (MCP) client over HTTP (`https://resumely.tech/api/mcp`) using a personal API key generated at `/mcp`.
+
+## How It Works
+
+1. **01 / Ingestion — Ingest your career record:** Import your existing resume (PDF, DOCX, or Markdown) or LinkedIn profile. Resumely extracts roles, company names, dates, technologies, and metrics into an atomic, verified Master Career Ledger.
+2. **02 / Calibration — Calibrate to the job posting:** Paste a job URL or description. The semantic engine extracts core requirements and re-ranks your verified achievements via the Google XYZ formula (asynchronous cloud calibration typically completes in 8 to 15 seconds).
+3. **03 / Compilation — Download vector PDF & track:** Compile an ATS-proof single-column vector PDF (plus plaintext Markdown and LaTeX source) in seconds. Submissions can be saved directly to the visual job tracker linked to that exact snapshot.
+
+## Pricing
+
+No recurring monthly subscriptions or auto-renewals. Credit packs are one-time purchases whose unused balance never expires. Editing your Master Ledger, switching templates, and exporting standard Vector PDF / LaTeX resumes are permanently free.
+
+- **Starter Trial — $0 (free on signup):**
+  - 25 non-expiring starter credits
+  - 1 Master Career Ledger
+  - Full AI ATS rubric & keyword scan
+  - Unlimited Vector LaTeX & PDF exports
+  - Full Application Kanban tracker
+- **Active Seeker (Most Popular) — $19 (one-time pack):**
+  - 400 role-tailored credits (credits never expire)
+  - Synchronized Cover Letters
+  - ATS Deep Semantic Rubric Audit
+  - Unlimited Vector PDF & LaTeX exports
+- **Pro Scale — $39 (one-time pack):**
+  - 1,000 role-tailored credits (credits never expire)
+  - Multiple Career Tracks & Branches
+  - Custom LaTeX & typography tuning
+  - Priority parser throughput
+
+## Public Product Pages
+
+- [Resumely Homepage](https://resumely.tech/): Product overview, features, 3-step workflow, pricing, and FAQs
+- [Features](https://resumely.tech/#features): Core platform capabilities (Master Ledger, XYZ Calibrator, Vector PDF, Job Tracker, Snapshot Memory)
+- [Workflow](https://resumely.tech/#workflow): 3-step ingestion, calibration, and compilation pipeline
+- [Pricing](https://resumely.tech/#pricing): Non-expiring one-time credit packs and free tier details
+- [FAQ](https://resumely.tech/#faq): Answers on ATS compliance, uploads, calibration speed, voice preservation, deliverables, and credit expiration
+- [ATS Resume Checker](https://resumely.tech/ats): Public PDF resume ATS readiness analyzer with optional job description matching
+- [MCP Access](https://resumely.tech/mcp): Setup instructions and API key management for Model Context Protocol clients
+
+## Authenticated Application Routes
+
+- [Resume Dashboard & Master Ledger](https://resumely.tech/resume): Manage master and tailored resumes (requires Google OAuth sign-in)
+- [Job Application Tracker](https://resumely.tech/tracker): Kanban board and list view for tracked applications (requires Google OAuth sign-in)
+
+## Legal, Security & Technical Resources
+
+- [Privacy & Security Terms](https://resumely.tech/privacy): Zero LLM model training on user data, TLS 1.3 in transit, AES-256 at rest, and full JSON/LaTeX/PDF data export and deletion rights
+- [Security & Infrastructure](https://resumely.tech/security): Ephemeral AI inference, pure vector PDF sandboxing, OAuth 2.0 via Google/NextAuth, and Convex storage security
+- [Terms of Service](https://resumely.tech/terms): One-time credit pack terms, user IP ownership, and Career Truth Pledge
+- [XML Sitemap](https://resumely.tech/sitemap.xml): Public indexable routes
+- [Robots Directives](https://resumely.tech/robots.txt): Crawler access rules
