@@ -10,7 +10,10 @@ import { PaymentStatusDialog } from '@/components/resume/PaymentStatusDialog';
 import Feedback from '@/components/custom/feedback';
 import ColoredButton from '@/components/custom/colored-button';
 import AnimatedSwitcher from '@/components/custom/animated-switcher';
+import { DeleteConfirmPopover } from '@/components/ui/delete-confirm-popover';
+import { TrashDuo } from '@/components/icons';
 import { Skeleton } from '@/components/ui/skeleton';
+import { formatDistanceToNow } from 'date-fns';
 import {
   Check,
   Copy,
@@ -18,7 +21,6 @@ import {
   Loader2,
   Plus,
   Sparkles,
-  Trash2,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -162,7 +164,7 @@ export default function McpPage() {
       {/* Subtle ambient background */}
       <div className="pointer-events-none fixed inset-0 noise opacity-50 bg-primary/5 dark:opacity-30" />
 
-      <main id="main-content" className="relative z-10 max-w-4xl mx-auto px-6 pt-20 pb-24 space-y-6">
+      <main id="main-content" className="relative z-10 max-w-5xl mx-auto px-6 pt-20 pb-24 space-y-7">
         <Feedback />
 
         {isLoading || tokens === undefined ? (
@@ -271,8 +273,8 @@ export default function McpPage() {
               </section>
             )}
 
-            {/* ─── Active API Keys ─── */}
-            <section className="space-y-2.5">
+            {/* ─── Active API Keys Table (matches /resume & /tracker) ─── */}
+            <section className="space-y-3">
               <div className="flex items-center justify-between px-1">
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   API Keys
@@ -282,53 +284,131 @@ export default function McpPage() {
                 </span>
               </div>
 
-              <div className="rounded-3xl border border-border/60 bg-card/40 backdrop-blur-xl overflow-hidden">
-                {activeTokens.length === 0 ? (
-                  <div className="px-5 py-7 text-center text-xs text-muted-foreground">
-                    No active keys yet. Create one above to connect your client.
-                  </div>
-                ) : (
-                  <div className="divide-y divide-border/40">
-                    {activeTokens.map((t) => (
+              <div className="rounded-2xl border border-border/70 bg-card/50 backdrop-blur-xs shadow-xs overflow-hidden">
+                {/* Desktop Table Header */}
+                <div className="hidden md:grid grid-cols-12 gap-4 px-5 py-2.5 border-b border-border/60 bg-muted/20 text-[11px] font-medium text-muted-foreground">
+                  <div className="col-span-4">Name</div>
+                  <div className="col-span-3">Key Prefix</div>
+                  <div className="col-span-2">Created</div>
+                  <div className="col-span-2">Last Used</div>
+                  <div className="col-span-1 text-right">Actions</div>
+                </div>
+
+                {/* Table Body */}
+                <div className="divide-y divide-border/40">
+                  {activeTokens.length === 0 ? (
+                    <div className="py-12 px-4 text-center space-y-1">
+                      <p className="text-sm font-medium text-foreground">No active API keys yet</p>
+                      <p className="text-xs text-muted-foreground">
+                        Create a key above to connect your MCP client.
+                      </p>
+                    </div>
+                  ) : (
+                    activeTokens.map((t) => (
                       <div
                         key={t._id}
-                        className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-muted/20 transition-colors"
+                        className="group relative px-4 sm:px-5 py-3 hover:bg-muted/35 transition-colors duration-150"
                       >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="size-8 rounded-xl bg-muted/60 text-foreground flex items-center justify-center shrink-0">
-                            <KeyRound className="size-3.5" />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="text-sm font-medium truncate">{t.name}</div>
-                            <div className="text-[11px] font-mono text-muted-foreground flex flex-wrap items-center gap-x-2">
-                              <span>{t.tokenPrefix}</span>
-                              <span>·</span>
-                              <span>
-                                {t.lastUsedAt
-                                  ? `Used ${new Date(t.lastUsedAt).toLocaleDateString()}`
-                                  : `Created ${new Date(t.createdAt).toLocaleDateString()}`}
-                              </span>
+                        {/* Mobile Layout (< md) */}
+                        <div className="flex md:hidden items-center justify-between gap-3">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="size-8 rounded-xl bg-muted/60 text-foreground flex items-center justify-center shrink-0">
+                              <KeyRound className="size-3.5" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="text-sm font-medium text-foreground truncate">
+                                {t.name}
+                              </div>
+                              <div className="text-[11px] font-mono text-muted-foreground flex flex-wrap items-center gap-x-2">
+                                <span>{t.tokenPrefix}</span>
+                                <span>·</span>
+                                <span>
+                                  {t.lastUsedAt
+                                    ? `Used ${formatDistanceToNow(t.lastUsedAt, { addSuffix: true })}`
+                                    : `Created ${formatDistanceToNow(t.createdAt, { addSuffix: true })}`}
+                                </span>
+                              </div>
                             </div>
                           </div>
+
+                          <DeleteConfirmPopover
+                            title="Revoke API key?"
+                            description={
+                              <>
+                                Clients using <strong className="text-foreground">{t.name}</strong> ({t.tokenPrefix}) will immediately lose access.
+                              </>
+                            }
+                            confirmText="Revoke Key"
+                            isDeleting={revokingId === t._id}
+                            onConfirm={() => handleRevoke(t._id)}
+                            side="top"
+                            align="end"
+                          >
+                            <button
+                              type="button"
+                              title="Revoke key"
+                              className="size-8 rounded-lg flex items-center justify-center text-muted-foreground/70 hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer shrink-0"
+                            >
+                              <TrashDuo className="size-4" />
+                            </button>
+                          </DeleteConfirmPopover>
                         </div>
 
-                        <button
-                          type="button"
-                          disabled={revokingId === t._id}
-                          onClick={() => handleRevoke(t._id)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer shrink-0"
-                        >
-                          {revokingId === t._id ? (
-                            <Loader2 className="size-3.5 animate-spin" />
-                          ) : (
-                            <Trash2 className="size-3.5" />
-                          )}
-                          <span>Revoke</span>
-                        </button>
+                        {/* Desktop Table Row (>= md) */}
+                        <div className="hidden md:grid grid-cols-12 gap-4 items-center">
+                          <div className="col-span-4 flex items-center gap-3 min-w-0">
+                            <div className="size-8 rounded-xl bg-muted/60 text-foreground flex items-center justify-center shrink-0">
+                              <KeyRound className="size-3.5" />
+                            </div>
+                            <span className="text-sm font-medium text-foreground truncate tracking-tight">
+                              {t.name}
+                            </span>
+                          </div>
+
+                          <div className="col-span-3 min-w-0">
+                            <code className="text-xs font-mono text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-md border border-border/40">
+                              {t.tokenPrefix}
+                            </code>
+                          </div>
+
+                          <div className="col-span-2 text-xs text-muted-foreground truncate">
+                            {formatDistanceToNow(t.createdAt, { addSuffix: true })}
+                          </div>
+
+                          <div className="col-span-2 text-xs text-muted-foreground truncate">
+                            {t.lastUsedAt
+                              ? formatDistanceToNow(t.lastUsedAt, { addSuffix: true })
+                              : 'Never'}
+                          </div>
+
+                          <div className="col-span-1 flex items-center justify-end">
+                            <DeleteConfirmPopover
+                              title="Revoke API key?"
+                              description={
+                                <>
+                                  Clients using <strong className="text-foreground">{t.name}</strong> ({t.tokenPrefix}) will immediately lose access.
+                                </>
+                              }
+                              confirmText="Revoke Key"
+                              isDeleting={revokingId === t._id}
+                              onConfirm={() => handleRevoke(t._id)}
+                              side="top"
+                              align="end"
+                            >
+                              <button
+                                type="button"
+                                title="Revoke key"
+                                className="size-8 rounded-lg flex items-center justify-center text-muted-foreground/70 hover:text-destructive hover:bg-destructive/10 data-[state=open]:text-destructive data-[state=open]:bg-destructive/10 transition-colors cursor-pointer"
+                              >
+                                <TrashDuo className="size-4" />
+                              </button>
+                            </DeleteConfirmPopover>
+                          </div>
+                        </div>
                       </div>
-                    ))}
-                  </div>
-                )}
+                    ))
+                  )}
+                </div>
               </div>
             </section>
 
