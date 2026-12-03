@@ -202,7 +202,29 @@ export default defineSchema({
     lastUsedAt: v.optional(v.number()),
     createdAt: v.number(),
     revokedAt: v.optional(v.number()),
+    expiresAt: v.optional(v.number()),
+    oauthGrantId: v.optional(v.id("oauthGrants")),
   })
     .index("by_user", ["userId"])
-    .index("by_token_hash", ["tokenHash"]),
+    .index("by_token_hash", ["tokenHash"])
+    .index("by_user_and_oauthGrantId", ["userId", "oauthGrantId"])
+    .index("by_expiresAt", ["expiresAt"]),
+
+  oauthClients: defineTable({
+    clientId: v.string(), clientName: v.string(), redirectUris: v.array(v.string()), createdAt: v.number(),
+  }).index("by_clientId", ["clientId"]),
+  oauthRegistrationLimits: defineTable({
+    bucket: v.string(), count: v.number(), windowStart: v.number(),
+  }).index("by_bucket", ["bucket"]),
+  oauthCodes: defineTable({
+    codeHash: v.string(), userId: v.id("users"), clientId: v.string(), redirectUri: v.string(),
+    challenge: v.string(), resource: v.string(), expiresAt: v.number(), consumedAt: v.optional(v.number()),
+  }).index("by_codeHash", ["codeHash"]).index("by_expiresAt", ["expiresAt"]),
+  oauthGrants: defineTable({
+    userId: v.id("users"), clientId: v.string(), clientName: v.string(), resource: v.string(),
+    createdAt: v.number(), expiresAt: v.number(), revokedAt: v.optional(v.number()),
+  }).index("by_userId", ["userId"]).index("by_expiresAt", ["expiresAt"]),
+  oauthRefreshTokens: defineTable({
+    tokenHash: v.string(), grantId: v.id("oauthGrants"), createdAt: v.number(), expiresAt: v.number(), usedAt: v.optional(v.number()),
+  }).index("by_tokenHash", ["tokenHash"]).index("by_expiresAt", ["expiresAt"]),
 });

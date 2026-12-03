@@ -45,7 +45,7 @@ async function authenticateRequest(
   }
 
   const rawToken = authHeader.slice(7).trim();
-  if (!rawToken.startsWith("rsm_live_") || rawToken.length < 32) {
+  if ((!rawToken.startsWith("rsm_live_") && !rawToken.startsWith("rsm_oauth_")) || rawToken.length < 32 || rawToken.length > 256) {
     return errorResponse("Invalid API key format.", 401);
   }
 

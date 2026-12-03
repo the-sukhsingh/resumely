@@ -1,7 +1,5 @@
 import { v } from "convex/values";
 import {
-  mutation,
-  query,
   internalQuery,
   internalMutation,
 } from "./_generated/server";
@@ -26,9 +24,10 @@ function generateRawToken(): string {
   return `${TOKEN_PREFIX}${hex}`;
 }
 
-// ─── Public Token Management (used by authenticated web UI) ──────────────────
+// Internal compatibility helpers. Browser key management uses the signed
+// NextAuth bridge in oauth.ts; a supplied userId is never sufficient authority.
 
-export const createToken = mutation({
+export const createToken = internalMutation({
   args: {
     userId: v.id("users"),
     name: v.string(),
@@ -61,7 +60,7 @@ export const createToken = mutation({
   },
 });
 
-export const listTokens = query({
+export const listTokens = internalQuery({
   args: {
     userId: v.id("users"),
   },
@@ -82,7 +81,7 @@ export const listTokens = query({
   },
 });
 
-export const revokeToken = mutation({
+export const revokeToken = internalMutation({
   args: {
     userId: v.id("users"),
     tokenId: v.id("mcpTokens"),
@@ -109,8 +108,13 @@ export const verifyTokenHash = internalQuery({
       .withIndex("by_token_hash", (q) => q.eq("tokenHash", args.tokenHash))
       .first();
 
-    if (!doc || doc.revokedAt !== undefined) {
+    if (!doc || doc.revokedAt !== undefined || (doc.expiresAt !== undefined && doc.expiresAt <= Date.now())) {
       return null;
+    }
+
+    if (doc.oauthGrantId) {
+      const grant = await ctx.db.get(doc.oauthGrantId);
+      if (!grant || grant.revokedAt !== undefined || grant.expiresAt <= Date.now()) return null;
     }
 
     const user = await ctx.db.get(doc.userId);

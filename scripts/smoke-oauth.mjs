@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import { randomBytes, createHash } from 'node:crypto';
+import { writeFile, mkdir } from 'node:fs/promises';
+
+const origin = process.env.OAUTH_SMOKE_URL || 'https://resumely.tech';
+const resource = 'https://resumely.tech/api/mcp';
+const callback = 'https://chatgpt.com/connector_platform_oauth_redirect';
+const get = path => fetch(origin + path, { signal: AbortSignal.timeout(20000) });
+const post = (path, body, type) => fetch(origin + path, { method: 'POST', headers: { 'Content-Type': type }, body, signal: AbortSignal.timeout(20000) });
+const discovery = await (await get('/.well-known/oauth-authorization-server')).json();
+assert.equal(discovery.issuer, 'https://resumely.tech');
+assert.ok(discovery.code_challenge_methods_supported.includes('S256'));
+const protectedResource = await (await get('/.well-known/oauth-protected-resource/api/mcp')).json();
+assert.equal(protectedResource.resource, resource);
+const unauthorized = await get('/api/mcp');
+assert.equal(unauthorized.status, 401);
+assert.match(unauthorized.headers.get('www-authenticate'), /resource_metadata=/);
+const invalid = await post('/oauth/register', JSON.stringify({ redirect_uris: ['http://unsafe.example/callback'] }), 'application/json');
+assert.equal(invalid.status, 400);
+const registered = await post('/oauth/register', JSON.stringify({ client_name: 'Resumely OAuth verification', redirect_uris: [callback], token_endpoint_auth_method: 'none' }), 'application/json');
+assert.equal(registered.status, 201);
+const client = await registered.json();
+assert.match(client.client_id, /^rsm_client_/);
+const verifier = randomBytes(32).toString('base64url');
+const params = new URLSearchParams({ client_id: client.client_id, redirect_uri: callback, response_type: 'code', resource, scope: 'resumely', code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256', state: randomBytes(16).toString('hex') });
+const authorizationPath = '/oauth/authorize?' + params;
+const consent = await get(authorizationPath);
+assert.equal(consent.status, 200);
+assert.match(await consent.text(), /Continue with Google/);
+const badExchange = await post('/oauth/token', new URLSearchParams({ client_id: client.client_id, grant_type: 'authorization_code', redirect_uri: callback, resource, code: 'invalid-smoke-code', code_verifier: verifier }), 'application/x-www-form-urlencoded');
+assert.equal(badExchange.status, 400);
+assert.equal((await badExchange.json()).error, 'invalid_grant');
+const revoked = await post('/oauth/revoke', new URLSearchParams({ client_id: client.client_id, token: 'nonexistent-smoke-token' }), 'application/x-www-form-urlencoded');
+assert.equal(revoked.status, 200);
+await mkdir('artifacts', { recursive: true });
+// Contains no access tokens, refresh tokens, authorization codes, or secrets.
+await writeFile('artifacts/oauth-smoke.json', JSON.stringify({ origin, authorizationUrl: origin + authorizationPath }, null, 2));
+console.log('Live OAuth checks passed: discovery, resource challenge, unsafe callback rejection, registration, sign-in page, invalid-code rejection, and revocation response.');

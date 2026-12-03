@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "test:oauth": "node scripts/test-oauth.mjs",
     "dev": "next dev",
     "build": "next build",
     "build:extension": "vite build --config extension/vite.config.ts",
