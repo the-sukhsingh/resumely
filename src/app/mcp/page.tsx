@@ -32,13 +32,23 @@ export default function McpPage() {
   const [connectTab, setConnectTab] = useState<ConnectTab>('cli');
   const [copiedType, setCopiedType] = useState<'key' | 'snippet' | null>(null);
   const [revokingId, setRevokingId] = useState<string | null>(null);
+  const [origin, setOrigin] = useState('https://resumely.tech');
+
+  useEffect(() => { setOrigin(window.location.origin); }, []);
 
   const [tokens, setTokens] = useState<Awaited<ReturnType<typeof listKeys>>>();
+  const [keysLoading, setKeysLoading] = useState(true);
+  const [keysError, setKeysError] = useState(false);
   const signedInUserId = user?._id;
   useEffect(() => {
     if (!signedInUserId) return;
     let active = true;
-    listKeys().then(keys => { if (active) setTokens(keys); }).catch(() => { if (active) toast.error('Could not load API keys. Please sign in again.'); });
+    setKeysLoading(true);
+    setKeysError(false);
+    listKeys()
+      .then(keys => { if (active) setTokens(keys); })
+      .catch(() => { if (active) setKeysError(true); })
+      .finally(() => { if (active) setKeysLoading(false); });
     return () => { active = false; };
   }, [signedInUserId]);
 
@@ -72,10 +82,6 @@ export default function McpPage() {
     );
   }
 
-  const origin =
-    typeof window !== 'undefined'
-      ? window.location.origin
-      : 'https://resumely.tech';
   const mcpUrl = `${origin}/api/mcp`;
 
   const handleCreate = async (e: React.FormEvent) => {
@@ -163,29 +169,7 @@ export default function McpPage() {
       <main id="main-content" className="relative z-10 max-w-5xl mx-auto px-6 pt-20 pb-24 space-y-7">
         <Feedback />
 
-        {isLoading || tokens === undefined ? (
-          <div className="w-full space-y-6">
-            <div className="p-6 rounded-[30px] border border-border/60 bg-card/40 backdrop-blur-xl flex flex-col sm:flex-row gap-4 justify-between">
-              <div className="space-y-2">
-                <Skeleton className="h-5 w-36 rounded-lg" />
-                <Skeleton className="h-4 w-64 rounded-md" />
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Skeleton className="h-9 w-48 rounded-full" />
-                <Skeleton className="h-9 w-28 rounded-full" />
-              </div>
-            </div>
-            <div className="rounded-3xl border border-border/60 bg-card/40 backdrop-blur-xl p-6 space-y-3">
-              <Skeleton className="h-4 w-24 rounded-md" />
-              <Skeleton className="h-12 w-full rounded-2xl" />
-            </div>
-            <div className="rounded-3xl border border-border/60 bg-card/40 backdrop-blur-xl p-6 space-y-3">
-              <Skeleton className="h-4 w-28 rounded-md" />
-              <Skeleton className="h-24 w-full rounded-2xl" />
-            </div>
-          </div>
-        ) : (
-          <div className="w-full space-y-6">
+        <div className="w-full space-y-6">
             {/* ─── Header + Create Key ─── */}
             <section className="relative rounded-[30px] bg-linear-to-b from-card/90 to-card/40 dark:from-card/40 dark:to-card/10 p-5 sm:p-6 shadow-xs overflow-hidden outline-2 outline-white dark:outline-black">
               <div className="absolute inset-0 blur-2xl pointer-events-none">
@@ -203,7 +187,12 @@ export default function McpPage() {
                   </p>
                 </div>
 
-                <form
+                {isLoading ? (
+                  <div role="status" aria-label="Loading key controls" className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                    <Skeleton className="h-10 w-full sm:w-52 rounded-full" />
+                    <Skeleton className="h-10 w-28 rounded-full" />
+                  </div>
+                ) : <form
                   onSubmit={handleCreate}
                   className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0"
                 >
@@ -229,7 +218,7 @@ export default function McpPage() {
                     )}
                     <span>New Key</span>
                   </ColoredButton>
-                </form>
+                </form>}
               </div>
             </section>
 
@@ -323,7 +312,7 @@ export default function McpPage() {
                   API Keys
                 </h2>
                 <span className="text-xs text-muted-foreground">
-                  {activeTokens.length} active
+                  {isLoading || keysLoading || keysError ? '—' : `${activeTokens.length} active`}
                 </span>
               </div>
 
@@ -337,8 +326,24 @@ export default function McpPage() {
                 </div>
 
                 {/* Table Body */}
-                <div className="divide-y divide-border/40">
-                  {activeTokens.length === 0 ? (
+                <div className="divide-y divide-border/40" aria-busy={isLoading || keysLoading}>
+                  {isLoading || keysLoading ? (
+                    <div role="status" aria-label="Loading API keys">
+                      {[0, 1, 2].map(row => (
+                        <div key={row} aria-hidden="true" className="grid grid-cols-12 items-center gap-4 px-4 sm:px-5 py-3">
+                          <div className="col-span-10 md:col-span-5 space-y-2 md:space-y-0">
+                            <Skeleton className="h-4 w-28" />
+                            <Skeleton className="h-3 w-36 md:hidden" />
+                          </div>
+                          <Skeleton className="hidden md:block col-span-3 h-3 w-24" />
+                          <Skeleton className="hidden md:block col-span-3 h-3 w-20" />
+                          <Skeleton className="col-span-2 md:col-span-1 size-8 rounded-lg justify-self-end" />
+                        </div>
+                      ))}
+                    </div>
+                  ) : keysError ? (
+                    <p role="alert" className="px-5 py-8 text-center text-sm text-muted-foreground">Could not load API keys. Reload the page to try again.</p>
+                  ) : activeTokens.length === 0 ? (
                     <div className="py-12 px-4 text-center space-y-1">
                       <p className="text-sm font-medium text-foreground">No active API keys yet</p>
                       <p className="text-xs text-muted-foreground">
@@ -440,8 +445,7 @@ export default function McpPage() {
             </section>
 
          
-          </div>
-        )}
+        </div>
       </main>
     </div>
   );
