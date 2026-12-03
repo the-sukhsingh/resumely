@@ -8,16 +8,27 @@ export function SessionProvider({ session, children }: { session: Session | null
   useEffect(() => {
     // Synchronize sign-out/account changes across tabs without a reload waterfall.
     const channel = new BroadcastChannel('resumely-session');
+    let active = true;
+    let expiryTimer: ReturnType<typeof setTimeout>;
+    const scheduleExpiry = (value: Session | null) => {
+      clearTimeout(expiryTimer);
+      if (value) expiryTimer = setTimeout(() => void refresh(), Math.min(Math.max(Date.parse(value.expires) - Date.now(), 1000), 2 ** 31 - 1));
+    };
     const refresh = async () => {
       try {
         const response = await fetch('/api/auth/session', { cache: 'no-store' });
         if (!response.ok) return;
         const next = await response.json();
-        setCurrent(next?.user ? next : null);
+        if (!active) return;
+        const value = next?.user ? next : null;
+        setCurrent(value);
+        scheduleExpiry(value);
       } catch { /* Preserve the verified session while offline. */ }
     };
     channel.onmessage = () => void refresh();
-    return () => channel.close();
+    if (session) channel.postMessage('session');
+    scheduleExpiry(session);
+    return () => { active = false; clearTimeout(expiryTimer); channel.close(); };
   }, []);
   return <SessionContext.Provider value={{ data: current, status: current ? 'authenticated' : 'unauthenticated' }}>{children}</SessionContext.Provider>;
 }

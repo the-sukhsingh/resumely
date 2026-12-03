@@ -42,6 +42,7 @@ createServer(async (incoming, outgoing) => {
     if (response.body && incoming.method !== 'HEAD') await pipeline(Readable.fromWeb(response.body), outgoing);
     else outgoing.end();
   } catch (error) {
+    if (outgoing.destroyed || error.code === 'ERR_STREAM_PREMATURE_CLOSE') return;
     console.error(error);
     if (!outgoing.headersSent) outgoing.writeHead(500, { 'Content-Type': 'text/plain' });
     outgoing.end('Unable to serve this request.');
