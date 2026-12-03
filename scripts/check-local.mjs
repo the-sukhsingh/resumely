@@ -19,6 +19,7 @@ for (const [path, status] of [
   assert.equal(response.status, status, path);
   assert.ok(!body.includes('Something went wrong!'), path);
   if (path === '/') {
+    assert.match(response.headers.get('cache-control') || '', /private.*no-store/);
     assert.match(body, /<html/);
     assert.match(body, /application\/ld\+json/);
     assert.doesNotMatch(body, /create-pdf-blob[^" ]*\.js/);

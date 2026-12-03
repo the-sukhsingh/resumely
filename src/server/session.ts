@@ -2,6 +2,8 @@ import { createServerFn } from '@tanstack/react-start';
 
 /** One server request supplies the session and profile before hydration. */
 export const getInitialAuth = createServerFn({ method: 'GET' }).handler(async () => {
+  const { setResponseHeader } = await import('@tanstack/react-start/server');
+  setResponseHeader('Cache-Control', 'private, no-store');
   const { auth } = await import('@/auth');
   const session = await auth();
   if (!session?.user?.email) return { session: null, user: null };
