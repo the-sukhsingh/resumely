@@ -5,3 +5,6 @@ submission/
 .env*
 .agents/
 .codex/
+dist/
+.nitro/
+.output/

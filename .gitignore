@@ -48,6 +48,8 @@ next-env.d.ts
 /mcp/dist
 # TanStack Start / Vite
 /dist/
+/.nitro/
+/.output/
 /.tanstack/
 /artifacts/start-*.log
 /artifacts/local-*.json

@@ -24,7 +24,7 @@ Resumely is an AI-powered resume builder and management platform designed to hel
 
 ### Prerequisites
 
-- Node.js 22.12 or higher
+- Node.js 24
 - npm, pnpm, or bun
 - A Convex account
 

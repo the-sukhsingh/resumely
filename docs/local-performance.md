@@ -4,7 +4,7 @@ The website runs on TanStack Start, TanStack Router, and Vite. The existing scre
 
 ## Run locally
 
-Use Node.js 22.12 or newer and the existing `.env.local` file:
+Use Node.js 24 and the existing `.env.local` file:
 
 ```sh
 npm install
@@ -23,6 +23,12 @@ Both commands serve port 3000. Stop the running server before rebuilding, then r
 Existing `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CONVEX_SITE_URL`, Google credentials, `NEXTAUTH_SECRET` (or `AUTH_SECRET`), and OAuth/payment environment variables continue to work. Only public URLs are exposed to the browser. `VITE_CONVEX_URL` and `VITE_APP_URL` can override the browser URLs. Keep the Google callback registered as `http://localhost:3000/api/auth/callback/google` when browsing localhost; the request origin determines the callback and cookie scope.
 
 The configured Convex deployment is reused. This migration does not deploy or modify backend functions. Use an existing development deployment for local data isolation; `npx convex dev` changes the selected backend and should be run deliberately.
+
+## Vercel production
+
+`vercel.json` selects TanStack Start. On Vercel, the build enables Nitro's `vercel` preset to emit `.vercel/output`, including the Node 24 server function, dynamic routing, and static assets. A build check rejects missing server routing so a static-only deployment cannot silently return platform 404s. Ordinary local builds keep the existing `dist` output and `npm start` workflow.
+
+Deploy with `vercel deploy --prod` only when a production deployment is intended. Production uses the existing Vercel project environment variables; local `.env` files and generated output are excluded from source uploads.
 
 ## What changed
 
