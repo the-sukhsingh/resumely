@@ -331,13 +331,17 @@ export const normalizeFontFamily = (font?: string | null): SupportedResumeFont =
   return 'Times New Roman';
 };
 
-let fontsRegistered = false;
+const registeredFontStores = new WeakSet<object>();
 
 export const registerResumeFonts = (
   FontModule: { register: (config: { family: string; fonts: PdfFont[] }) => void },
   resolveSrc?: (src: string) => string
 ) => {
-  if (fontsRegistered) return;
+  // SSR can import a template before the server PDF renderer. Browser URLs
+  // such as /fonts/... are filesystem-root paths to Node, so only register
+  // server fonts when the caller supplies an explicit source resolver.
+  if (!resolveSrc && typeof window === 'undefined') return;
+  if (registeredFontStores.has(FontModule)) return;
   const mapFonts = (fonts: PdfFont[]): PdfFont[] =>
     resolveSrc
       ? fonts.map((f) => ({
@@ -352,7 +356,7 @@ export const registerResumeFonts = (
     FontModule.register({ family: "Merriweather", fonts: mapFonts(MERRIWEATHER_FONT) });
     FontModule.register({ family: "Lato", fonts: mapFonts(LATO_FONT) });
     FontModule.register({ family: "Source Serif 4", fonts: mapFonts(SOURCE_SERIF_4_FONT) });
-    fontsRegistered = true;
+    registeredFontStores.add(FontModule);
   } catch (e) {
     console.warn("Failed to register some resume fonts:", e);
   }

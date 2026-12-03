@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "test:oauth": "node scripts/test-oauth.mjs",
+    "test:pdf": "node scripts/test-pdf.mjs",
     "dev": "vite dev",
     "build": "vite build && tsc --noEmit",
     "build:extension": "vite build --config extension/vite.config.ts",
