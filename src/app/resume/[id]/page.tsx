@@ -1,3 +1,4 @@
+import { useIsMobile } from '@/hooks/use-mobile';
 'use client';
 
 import { useParams, useRouter } from "@/lib/navigation";
@@ -112,6 +113,7 @@ function ResumeEditorContent({
     ? null
     : (masterById ?? masterByUser ?? null);
 
+  const isMobile = useIsMobile();
   const [activeTab, setActiveTab] = useState<'editor' | 'agent' | 'setting'>('editor');
   const [mobileTab, setMobileTab] = useState<'preview' | 'editor' | 'agent' | 'setting'>('preview');
   const [activeView, setActiveView] = useState<'resume' | 'cover-letter'>('resume');
@@ -263,7 +265,7 @@ function ResumeEditorContent({
         <div className='absolute inset-0 noise dark:opacity-40'></div>
 
         {/* Desktop View: Side-by-side Resizable Panels */}
-        <div className="hidden md:block h-full w-full">
+        {!isMobile && <div className="hidden md:block h-full w-full">
           <ResizablePanelGroup
             orientation="horizontal"
             className="w-full h-full gap-2"
@@ -339,10 +341,10 @@ function ResumeEditorContent({
               </div>
             </ResizablePanel>
           </ResizablePanelGroup>
-        </div>
+        </div>}
 
         {/* Mobile View: Clean tabbed layout */}
-        <div className="flex md:hidden flex-col h-full w-full overflow-hidden rounded-xl bg-background border border-border/50">
+        {isMobile && <div className="flex md:hidden flex-col h-full w-full overflow-hidden rounded-xl bg-background border border-border/50">
           {/* Top Segmented Navigation */}
           <div className="border-b border-border/60 bg-muted/20 px-1 py-1 shrink-0">
             <Tabs value={mobileTab} onValueChange={(val) => setMobileTab(val as typeof mobileTab)} className="w-full">
@@ -425,7 +427,7 @@ function ResumeEditorContent({
               />
             </div>
           </div>
-        </div>
+        </div>}
       </div>
     </>
   );

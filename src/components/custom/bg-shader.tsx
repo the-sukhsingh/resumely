@@ -175,15 +175,22 @@ export function BarsPreview({
             updateMouse(event)
         }
 
-        window.addEventListener("pointermove", onPointerMove, { passive: true })
-
         let frameId = 0
         let resizeObserver: ResizeObserver | null = null
         const start = performance.now()
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        let visible = true
+
+        const schedule = () => {
+            if (!frameId && visible && !document.hidden) {
+                frameId = requestAnimationFrame(render)
+            }
+        }
 
         const resize = () => {
             const rect = canvas.getBoundingClientRect()
-            const ratio = window.devicePixelRatio || 1
+            // Decorative grain does not need native 3x/4x phone resolution.
+            const ratio = Math.min(window.devicePixelRatio || 1, 1.5)
             canvas.width = Math.max(1, Math.floor(rect.width * ratio))
             canvas.height = Math.max(1, Math.floor(rect.height * ratio))
             gl.viewport(0, 0, canvas.width, canvas.height)
@@ -197,6 +204,7 @@ export function BarsPreview({
             if (uDecreaseFromLeft) {
                 gl.uniform1f(uDecreaseFromLeft, decreaseFromLeftRef.current ? 1.0 : 0.0)
             }
+            schedule()
         }
         resize()
 
@@ -208,9 +216,13 @@ export function BarsPreview({
             resizeObserver.observe(canvas)
         }
 
-        const render = (now: number) => {
+        function render(now: number) {
+            if (!gl || !canvas) return
+            frameId = 0
+            if (!visible || document.hidden) return
+            const elapsed = reducedMotion ? 2 : Math.min((now - start) / 1000, 2)
             gl.uniform2f(iResolution, canvas.width, canvas.height)
-            gl.uniform1f(iTime, (now - start) / 1000)
+            gl.uniform1f(iTime, elapsed)
             if (uDecreaseFromLeft) {
                 gl.uniform1f(uDecreaseFromLeft, decreaseFromLeftRef.current ? 1.0 : 0.0)
             }
@@ -220,13 +232,22 @@ export function BarsPreview({
             mouse.prevX = mouse.x
             mouse.prevY = mouse.y
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
-            frameId = requestAnimationFrame(render)
+            // The shader is static after the reveal; stop spending GPU time.
+            if (elapsed < 2) schedule()
         }
-
-        frameId = requestAnimationFrame(render)
+        const observer = new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting
+            if (visible) schedule()
+            else { cancelAnimationFrame(frameId); frameId = 0 }
+        })
+        observer.observe(canvas)
+        document.addEventListener('visibilitychange', schedule)
+        schedule()
 
         return () => {
             cancelAnimationFrame(frameId)
+            observer.disconnect()
+            document.removeEventListener('visibilitychange', schedule)
             window.removeEventListener("pointermove", onPointerMove)
             window.removeEventListener("resize", resize)
             if (resizeObserver) {
