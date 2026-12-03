@@ -23,6 +23,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Skeleton } from '@/components/ui/skeleton';
 
 const PENDING_STORAGE_KEY = "resumely_ats_pending";
 const PENDING_TTL_MS = 30 * 60 * 1000;
@@ -375,7 +376,9 @@ export default function AtsCheckerPage() {
               </div>
             </div>
 
-            {isAuthenticated && masterResume && !visibleReport && (
+            {!visibleReport && (authLoading || (isAuthenticated && masterResume === undefined)) ? (
+              <Skeleton role="status" aria-label="Loading master resume action" className="h-10 w-44 rounded-full shrink-0 self-start lg:self-center" />
+            ) : isAuthenticated && masterResume && !visibleReport && (
               <div className="flex items-center gap-2.5 shrink-0 self-start lg:self-center">
                 <ColoredButton
                   type="button"

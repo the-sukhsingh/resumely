@@ -147,14 +147,14 @@ export default function AtsResultsView({
             </h3>
           </div>
           <span className="text-xs text-muted-foreground">
-            {report.authenticated
+            {unlockingFull ? "Loading improvements…" : report.authenticated
               ? `${report.enhancements.length} recommended improvements`
               : "Sign in to unlock"}
           </span>
         </div>
 
         {unlockingFull ? (
-          <div className="rounded-3xl border border-border/60 bg-card/40 backdrop-blur-xl p-8 flex flex-col items-center justify-center text-center gap-3">
+          <div role="status" aria-label="Loading enhancement plan" className="rounded-3xl border border-border/60 bg-card/40 backdrop-blur-xl p-8 flex flex-col items-center justify-center text-center gap-3">
             <div className="size-11 rounded-2xl bg-primary/8 border border-border/60 flex items-center justify-center">
               <Loader2 className="size-5 animate-spin text-foreground" />
             </div>
@@ -170,28 +170,8 @@ export default function AtsResultsView({
         ) : !report.authenticated ? (
           /* Gated View — Zero backend enhancement data is loaded or rendered here */
           <div className="relative rounded-3xl border border-border/60 bg-card/40 backdrop-blur-xl overflow-hidden">
-            {/* Static decorative placeholder rows (no real data) */}
-            <div
-              aria-hidden="true"
-              className="p-5 sm:p-6 space-y-3.5 select-none pointer-events-none blur-[6px] opacity-45"
-            >
-              {[1, 2, 3].map((row) => (
-                <div
-                  key={row}
-                  className="rounded-2xl border border-border/60 bg-background/60 p-4 space-y-2.5"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="h-3.5 w-48 rounded-full bg-foreground/15" />
-                    <div className="h-4 w-20 rounded-full bg-amber-500/20" />
-                  </div>
-                  <div className="h-2.5 w-full rounded-full bg-muted-foreground/20" />
-                  <div className="h-2.5 w-4/5 rounded-full bg-muted-foreground/15" />
-                </div>
-              ))}
-            </div>
-
             {/* Centered Auth Gate Overlay */}
-            <div className="absolute inset-0 flex items-center justify-center p-5 bg-linear-to-b from-background/40 via-background/75 to-background/90">
+            <div className="flex items-center justify-center p-5 bg-linear-to-b from-background/40 via-background/75 to-background/90">
               <div className="w-full max-w-md rounded-3xl border border-border/70 bg-card/95 backdrop-blur-xl p-6 text-center shadow-lg space-y-4">
                 <div className="size-11 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center justify-center mx-auto">
                   <Lock className="size-5" />

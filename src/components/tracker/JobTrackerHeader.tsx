@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils';
 
 interface Props {
   applications: TrackedJobApplication[];
+  loading?: boolean;
   search: string;
   onSearchChange: (search: string) => void;
   viewMode: 'board' | 'list';
@@ -41,6 +42,7 @@ const STAGE_KEYS: JobStage[] = [
 
 export default function JobTrackerHeader({
   applications,
+  loading = false,
   search,
   onSearchChange,
   viewMode,
@@ -100,23 +102,23 @@ export default function JobTrackerHeader({
               {/* Structured Stat Chips matching /resume pattern */}
               <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                 <span className="inline-flex items-center gap-1 rounded-md text-[11px] font-medium text-foreground/90">
-                  <strong className="text-foreground font-semibold">{totalCount}</strong>
+                  <strong className="text-foreground font-semibold">{loading ? '—' : totalCount}</strong>
                   <span className="text-muted-foreground">tracked</span>
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-md text-[11px] font-medium text-foreground/90">
-                  <strong className="text-foreground font-semibold">{savedCount}</strong>
+                  <strong className="text-foreground font-semibold">{loading ? '—' : savedCount}</strong>
                   <span className="text-muted-foreground">saved</span>
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-md text-[11px] font-medium text-foreground/90">
-                  <strong className="text-foreground font-semibold">{appliedCount}</strong>
+                  <strong className="text-foreground font-semibold">{loading ? '—' : appliedCount}</strong>
                   <span className="text-muted-foreground">applied</span>
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-md text-[11px] font-medium text-foreground/90">
-                  <strong className="text-foreground font-semibold">{interviewCount}</strong>
+                  <strong className="text-foreground font-semibold">{loading ? '—' : interviewCount}</strong>
                   <span className="text-muted-foreground">interviewing</span>
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-md text-[11px] font-medium text-foreground/90">
-                  <strong className="text-foreground font-semibold">{offerCount}</strong>
+                  <strong className="text-foreground font-semibold">{loading ? '—' : offerCount}</strong>
                   <span className="text-muted-foreground">offers</span>
                 </span>
               </div>
@@ -181,7 +183,7 @@ export default function JobTrackerHeader({
                       <span className={cn('size-2 rounded-full shrink-0', activeStageConfig.dotClass)} />
                       <span className="font-medium text-foreground">{activeStageConfig.shortLabel}</span>
                       <span className="font-mono text-[10px] text-muted-foreground px-1 py-0.2 rounded-full bg-muted/60">
-                        {stageCounts[stageFilter] ?? 0}
+                        {loading ? '—' : stageCounts[stageFilter] ?? 0}
                       </span>
                       <span
                         role="button"
@@ -207,7 +209,7 @@ export default function JobTrackerHeader({
                       <SlidersHorizontal className="size-3 text-muted-foreground shrink-0" />
                       <span>All Stages</span>
                       <span className="font-mono text-[10px] text-muted-foreground px-1 py-0.2 rounded-full bg-muted/60">
-                        {stageCounts.all}
+                        {loading ? '—' : stageCounts.all}
                       </span>
                       <ChevronDown className="size-3 text-muted-foreground/70 ml-0.5 shrink-0" />
                     </>
@@ -248,7 +250,7 @@ export default function JobTrackerHeader({
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span className="font-mono text-[10px] text-muted-foreground">
-                      {stageCounts.all}
+                      {loading ? '—' : stageCounts.all}
                     </span>
                     {stageFilter === 'all' && <Check className="size-3.5 text-foreground shrink-0" />}
                   </div>
@@ -275,7 +277,7 @@ export default function JobTrackerHeader({
                         <span>{cfg.label}</span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="font-mono text-[10px] text-muted-foreground">{count}</span>
+                        <span className="font-mono text-[10px] text-muted-foreground">{loading ? '—' : count}</span>
                         {isSelected && <Check className="size-3.5 text-foreground shrink-0" />}
                       </div>
                     </DropdownMenuItem>

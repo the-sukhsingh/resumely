@@ -87,26 +87,23 @@ export default function JobTrackerPage() {
       <main className="relative z-10 max-w-5xl mx-auto px-6 pt-20 pb-24 space-y-4">
         <Feedback />
 
-        {/* Loading skeleton */}
-        {applications === undefined ? (
-          <div className="w-full space-y-6">
-            {/* Header skeleton */}
-            <div className="p-4 sm:p-5 rounded-3xl border border-border/60 bg-card/40 backdrop-blur-xl flex flex-col md:flex-row gap-4 items-stretch justify-between">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2.5">
-                  <Skeleton className="h-6 w-36 rounded-lg" />
-                  <Skeleton className="h-5 w-16 rounded-full" />
-                </div>
-                <Skeleton className="h-3.5 w-64 rounded-md" />
-              </div>
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <Skeleton className="h-9 w-44 rounded-xl" />
-                <Skeleton className="h-9 w-28 rounded-xl" />
-                <Skeleton className="h-9 w-28 rounded-xl" />
-              </div>
-            </div>
+        <JobTrackerHeader
+          applications={(applications ?? []) as TrackedJobApplication[]}
+          loading={applications === undefined}
+          search={search}
+          onSearchChange={setSearch}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          stageFilter={stageFilter}
+          onStageFilterChange={setStageFilter}
+          userId={user._id}
+          masterResumeId={masterResume?._id}
+        />
 
-
+        {applications === undefined ? viewMode === 'list' ? (
+          <JobListView applications={[]} loading onSelectApplication={setSelectedApplication} />
+        ) : (
+          <div className="w-full space-y-6" role="status" aria-label="Loading job applications">
             {/* Journey rows skeleton */}
             <div className="space-y-3.5">
               {[...Array(3)].map((_, i) => (
@@ -154,17 +151,6 @@ export default function JobTrackerPage() {
         ) : applications.length === 0 ? (
           /* Zero tracked jobs state */
           <div className="space-y-6">
-            <JobTrackerHeader
-              applications={[]}
-              search={search}
-              onSearchChange={setSearch}
-              viewMode={viewMode}
-              onViewModeChange={setViewMode}
-              stageFilter={stageFilter}
-              onStageFilterChange={setStageFilter}
-              userId={user._id}
-              masterResumeId={masterResume?._id}
-            />
 
             {/* Onboarding Workbench Card */}
             <div className="relative rounded-3xl border border-border/70 bg-card/40 dark:bg-card/20 backdrop-blur-md overflow-hidden p-8 sm:p-12 text-center shadow-xs">
@@ -200,17 +186,6 @@ export default function JobTrackerPage() {
         ) : (
           /* Active Pipeline */
           <>
-            <JobTrackerHeader
-              applications={applications as TrackedJobApplication[]}
-              search={search}
-              onSearchChange={setSearch}
-              viewMode={viewMode}
-              onViewModeChange={setViewMode}
-              stageFilter={stageFilter}
-              onStageFilterChange={setStageFilter}
-              userId={user._id}
-              masterResumeId={masterResume?._id}
-            />
 
             <AnimatePresence mode="popLayout" initial={false}>
               {viewMode === 'board' ? (

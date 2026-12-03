@@ -31,6 +31,7 @@ import ColoredButton from './custom/colored-button';
 import JobAvatar from './tracker/JobAvatar';
 import AgentRulesDialog from './resume/AgentRulesDialog';
 import { cn } from 'cn';
+import { Skeleton } from '@/components/ui/skeleton';
 interface Props {
   userId: Id<'users'>;
 }
@@ -115,23 +116,10 @@ export default function ResumeVersionList({ userId }: Props) {
 
 
 
-  // Loading skeleton
-  if (versions === undefined) {
-    return (
-      <div className="w-full space-y-8 animate-pulse">
-        <div className="h-28 rounded-2xl bg-muted/40 border border-border/50" />
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-4 space-y-3">
-          <div className="h-10 rounded-lg bg-muted/30" />
-          <div className="h-14 rounded-lg bg-muted/20" />
-          <div className="h-14 rounded-lg bg-muted/20" />
-          <div className="h-14 rounded-lg bg-muted/20" />
-        </div>
-      </div>
-    );
-  }
+  const masterLoading = !master && (versions === undefined || masterResume === undefined);
 
   // Zero resumes state
-  if (versions.length === 0) {
+  if (versions?.length === 0 && masterResume !== undefined && !master) {
     return (
       <div className="w-full space-y-6">
         {/* ─── Master Profile Onboarding Workspace (Hallmark Workbench) ─── */}
@@ -214,7 +202,7 @@ export default function ResumeVersionList({ userId }: Props) {
   return (
     <div className="w-full space-y-8">
       {/* ─── Master Resume Anchor Card ─── */}
-      {master && (
+      {(master || masterLoading) && (
         <section className="group relative rounded-[30px] bg-linear-to-b from-card/90 to-card/40 dark:from-card/40 dark:to-card/10 p-5 sm:p-6 transition-all duration-200 shadow-xs overflow-hidden outline-2 outline-white dark:outline-black">
           {/* <VelocityStreakPreview className="absolute inset-0 opacity-45 pointer-events-none" /> */}
           <div className={cn("absolute inset-0 blur-2xl")}>
@@ -228,7 +216,7 @@ export default function ResumeVersionList({ userId }: Props) {
                 <div>
                   <div className="flex items-center gap-2">
                     <h2 className="text-base sm:text-lg font-semibold tracking-tight text-foreground">
-                      {master.name || 'Master Resume'}
+                      {master?.name || 'Master Resume'}
                     </h2>
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -239,17 +227,17 @@ export default function ResumeVersionList({ userId }: Props) {
                 {/* Structured Stat Chips */}
                 <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                   <span className="inline-flex items-center gap-1  rounded-md  text-[11px] font-medium text-foreground/90">
-                    <strong className="text-foreground font-semibold">{master.experience?.length || 0}</strong>
+                    <strong className="text-foreground font-semibold">{master ? master.experience?.length || 0 : '—'}</strong>
                     <span className="text-muted-foreground">positions</span>
                   </span>
                   <span className="inline-flex items-center gap-1  rounded-md  text-[11px] font-medium text-foreground/90">
                     <strong className="text-foreground font-semibold">
-                      {master.skills?.reduce((a, s) => a + (s.items?.length || 0), 0) || 0}
+                      {master ? master.skills?.reduce((a, s) => a + (s.items?.length || 0), 0) || 0 : '—'}
                     </strong>
                     <span className="text-muted-foreground">skills</span>
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-md  text-[11px] font-medium text-foreground/90">
-                    <strong className="text-foreground font-semibold">{master.projects?.length || 0}</strong>
+                    <strong className="text-foreground font-semibold">{master ? master.projects?.length || 0 : '—'}</strong>
                     <span className="text-muted-foreground">projects</span>
                   </span>
                 </div>
@@ -259,11 +247,11 @@ export default function ResumeVersionList({ userId }: Props) {
             {/* Action CTA with Emil Kowalski Micro-interactions */}
             <div className="flex items-center gap-2.5 self-start sm:self-center shrink-0 flex-wrap">
               <AgentRulesDialog userId={userId} />
-              <Link href={`/resume/${master._id}`}>
+              {master ? <Link href={`/resume/${master._id}`}>
                 <ColoredButton color="amber" className="px-5 rounded-full active:scale-[0.97]" size="lg">
                   <span>Edit Base Profile</span>
                 </ColoredButton>
-              </Link>
+              </Link> : <Skeleton role="status" aria-label="Loading master resume action" className="h-10 w-36 rounded-full" />}
             </div>
           </div>
         </section>
@@ -326,8 +314,19 @@ export default function ResumeVersionList({ userId }: Props) {
           </div>
 
           {/* Table Rows Body */}
-          <div className="divide-y divide-border/40">
-            {filteredTailored.length === 0 ? (
+          <div className="divide-y divide-border/40" aria-busy={versions === undefined}>
+            {versions === undefined ? (
+              <div role="status" aria-label="Loading resume versions">
+                {[0, 1, 2].map(row => (
+                  <div key={row} aria-hidden="true" className="flex items-center gap-3 px-4 sm:px-5 py-3">
+                    <Skeleton className="size-8 rounded-lg shrink-0" />
+                    <div className="flex-1 space-y-2"><Skeleton className="h-4 w-40" /><Skeleton className="h-3 w-20" /></div>
+                    <Skeleton className="hidden sm:block h-3 w-24" />
+                    <Skeleton className="h-8 w-16 rounded-lg" />
+                  </div>
+                ))}
+              </div>
+            ) : filteredTailored.length === 0 ? (
               <div className="py-12 px-4 text-center">
                 {search.trim() ? (
                   <div className="space-y-2">
@@ -397,7 +396,7 @@ export default function ResumeVersionList({ userId }: Props) {
                             {item.name || 'Untitled Version'}
                           </span>
 
-                          {linkedJob ? (
+                          {applications === undefined ? <Skeleton role="status" aria-label="Loading tracking status" className="h-4 w-20 rounded-full" /> : linkedJob ? (
                             <div onClick={(e) => e.stopPropagation()}>
                               <StageBadge
                                 stage={linkedJob.stage}

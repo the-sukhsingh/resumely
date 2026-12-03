@@ -20,9 +20,11 @@ import {
 import { DeleteConfirmPopover } from '@/components/ui/delete-confirm-popover';
 import { formatDistanceToNow, format } from 'date-fns';
 import { toast } from 'sonner';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface Props {
   applications: TrackedJobApplication[];
+  loading?: boolean;
   totalApplicationsCount?: number;
   onSelectApplication: (application: TrackedJobApplication) => void;
   masterResumeId?: Id<'resumeVersions'>;
@@ -35,6 +37,7 @@ interface Props {
 
 export default function JobListView({
   applications,
+  loading = false,
   totalApplicationsCount,
   onSelectApplication,
   masterResumeId,
@@ -102,7 +105,7 @@ export default function JobListView({
     }
   };
 
-  if (applications.length === 0) {
+  if (!loading && applications.length === 0) {
     const isFiltered = (stageFilter && stageFilter !== 'all') || (search && search.trim().length > 0);
 
     return (
@@ -191,7 +194,21 @@ export default function JobListView({
         </div>
 
         {/* Table Rows Body */}
-        <div className="divide-y divide-border/40">
+        <div className="divide-y divide-border/40" aria-busy={loading}>
+          {loading && <div role="status" aria-label="Loading job applications">
+            {[0, 1, 2].map(row => (
+              <div key={row} aria-hidden="true" className="grid grid-cols-12 items-center gap-4 px-4 sm:px-5 py-3">
+                <div className="col-span-10 md:col-span-4 flex items-center gap-3">
+                  <Skeleton className="size-8 rounded-lg shrink-0" />
+                  <div className="space-y-2"><Skeleton className="h-4 w-28" /><Skeleton className="h-3 w-20" /></div>
+                </div>
+                <Skeleton className="hidden md:block col-span-2 h-5 w-20 rounded-full" />
+                <Skeleton className="hidden md:block col-span-3 h-4 w-28" />
+                <Skeleton className="hidden md:block col-span-2 h-3 w-20" />
+                <Skeleton className="col-span-2 md:col-span-1 size-8 justify-self-end rounded-lg" />
+              </div>
+            ))}
+          </div>}
           {applications.map((app, index) => {
             return (
               <div
