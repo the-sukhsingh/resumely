@@ -30,7 +30,7 @@ export default function McpPage() {
   const [creating, setCreating] = useState(false);
   const [newToken, setNewToken] = useState<string | null>(null);
   const [connectTab, setConnectTab] = useState<ConnectTab>('cli');
-  const [copiedType, setCopiedType] = useState<'key' | 'snippet' | 'url' | null>(null);
+  const [copiedType, setCopiedType] = useState<'key' | 'snippet' | null>(null);
   const [revokingId, setRevokingId] = useState<string | null>(null);
 
   const [tokens, setTokens] = useState<Awaited<ReturnType<typeof listKeys>>>();
@@ -109,7 +109,7 @@ export default function McpPage() {
     }
   };
 
-  const copyText = async (text: string, type: 'key' | 'snippet' | 'url') => {
+  const copyText = async (text: string, type: 'key' | 'snippet') => {
     await navigator.clipboard.writeText(text);
     setCopiedType(type);
     setTimeout(() => setCopiedType((cur) => (cur === type ? null : cur)), 2000);
@@ -155,7 +155,6 @@ export default function McpPage() {
 
   return (
     <div className="min-h-screen w-full bg-background text-foreground antialiased selection:bg-neutral-200 dark:selection:bg-neutral-800">
-      <div className="relative z-10 mx-auto max-w-5xl px-6 pt-20 text-right text-sm"><Link href="/oauth/connections" className="underline underline-offset-4">Manage connected apps</Link></div>
       <PaymentStatusDialog />
 
       {/* Subtle ambient background */}
@@ -276,21 +275,15 @@ export default function McpPage() {
                   <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Connect
                   </h2>
-                  <button
-                    type="button"
-                    onClick={() => copyText(mcpUrl, 'url')}
-                    className="inline-flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                  >
-                    {copiedType === 'url' ? (
-                      <Check className="size-3 text-emerald-500" />
-                    ) : (
-                      <Copy className="size-3" />
-                    )}
-                    <span>{mcpUrl}</span>
-                  </button>
                 </div>
 
                 <div className="rounded-3xl border border-border/60 bg-card/40 backdrop-blur-xl p-4 sm:p-5 space-y-3.5">
+                  <Link
+                    href="/oauth/connections"
+                    className="flex w-fit ml-auto text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4"
+                  >
+                    Manage connected apps
+                  </Link>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <AnimatedSwitcher<ConnectTab>
                       size="sm"
