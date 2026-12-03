@@ -25,9 +25,11 @@ import ColoredButton from '@/components/custom/colored-button';
 import AnimatedSwitcher from '@/components/custom/animated-switcher';
 import { cn } from 'cn';
 import { ResumeTemplate } from '@/types/resume';
+import { Skeleton } from '@/components/ui/skeleton';
 
 
 interface ManagerProps {
+    loading?: boolean;
     resumeId?: string;
     resumeName?: string;
     onDownloadImage: () => void;
@@ -46,6 +48,7 @@ interface ManagerProps {
 }
 
 const Manager: React.FC<ManagerProps> = ({
+    loading = false,
     resumeId,
     resumeName,
     onDownloadImage,
@@ -68,7 +71,7 @@ const Manager: React.FC<ManagerProps> = ({
 
     const linkedJob = useQuery(
         api.jobTracker.getJobApplicationByResumeVersion,
-        !isMaster && !isCreateMode && resumeId
+        !loading && !isMaster && !isCreateMode && resumeId
             ? { resumeVersionId: resumeId as Id<'resumeVersions'> }
             : 'skip'
     );
@@ -106,7 +109,6 @@ const Manager: React.FC<ManagerProps> = ({
         const origin = typeof window !== 'undefined' ? window.location.origin : '';
         window.open(`${origin}/r/${resumeId}`, '_blank');
     };
-    console.log('Manager render', { resumeName, activeView, isMaster });
     return (
         <div className='w-full bg-background flex items-center justify-between gap-2 py-1.5 px-0.5 sm:px-1 min-w-0'>
             <div className='flex items-center shrink-0 gap-2 sm:gap-3'>
@@ -117,7 +119,7 @@ const Manager: React.FC<ManagerProps> = ({
                                 Resume
                             </span>
                         </TabsTrigger>
-                        {(!isCreateMode && !isMaster) && (
+                        {(!loading && !isCreateMode && !isMaster) && (
                             <TabsTrigger value="cover-letter">
                                 <span className="flex items-center gap-2">
                                     Cover Letter
@@ -146,7 +148,7 @@ const Manager: React.FC<ManagerProps> = ({
             </div>
 
 
-            {resumeName && (
+            {loading ? <Skeleton aria-label="Loading resume name" className="hidden md:block h-4 w-28" /> : resumeName && (
                 <div className='hidden md:flex items-center gap-2 max-w-[200px] lg:max-w-[320px] truncate'>
                     <span className='text-xs font-medium truncate'>{resumeName}</span>
                     {linkedJob && (
@@ -186,7 +188,7 @@ const Manager: React.FC<ManagerProps> = ({
                         )}
                     </Button>
                 )}
-                <ButtonGroup className='bg-linear-to-b border-0 from-[#ffffff] to-[#f3f3f3] dark:from-[#202020] dark:to-[#191919]  dark:shadow-[0_0.5px_0px_#ffffff1a_inset,0_1px_0.5px_#ffffff25_inset,0_10px_10px_-9px_#00000070,0_20px_20px_-14px_#00000060,0_0px_6px_0px_#00000060] shadow-[0_0.8px_0px_#0000001a_inset,0_1px_0.5px_#ffffff25_inset] rounded-md last:rounded-r-[10px]!'>
+                {loading ? <Skeleton role="status" aria-label="Loading resume actions" className="h-7 w-28 rounded-md" /> : <ButtonGroup className='bg-linear-to-b border-0 from-[#ffffff] to-[#f3f3f3] dark:from-[#202020] dark:to-[#191919]  dark:shadow-[0_0.5px_0px_#ffffff1a_inset,0_1px_0.5px_#ffffff25_inset,0_10px_10px_-9px_#00000070,0_20px_20px_-14px_#00000060,0_0px_6px_0px_#00000060] shadow-[0_0.8px_0px_#0000001a_inset,0_1px_0.5px_#ffffff25_inset] rounded-md last:rounded-r-[10px]!'>
                     <ColoredButton color='amber' className='rounded-l-md! rounded-r-none!' onClick={activeView === 'cover-letter' ? handleCopy : onDownloadPdf}> {activeView === 'resume' ? <Download className='**:stroke-current!' /> : copied ? <CopyDone /> : <Copy />} {activeView === 'cover-letter' ? 'Copy' : 'Download'}</ColoredButton>
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -227,7 +229,7 @@ const Manager: React.FC<ManagerProps> = ({
                             </DropdownMenuGroup>
                         </DropdownMenuContent>
                     </DropdownMenu>
-                </ButtonGroup>
+                </ButtonGroup>}
             </div>
         </div >
     )
