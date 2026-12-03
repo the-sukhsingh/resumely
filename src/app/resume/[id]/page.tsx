@@ -1,5 +1,6 @@
-import { useIsMobile } from '@/hooks/use-mobile';
 'use client';
+
+import { useIsMobile } from '@/hooks/use-mobile';
 
 import { useParams, useRouter } from "@/lib/navigation";
 import { useMutation, useQuery } from 'convex/react';

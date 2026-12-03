@@ -1,5 +1,6 @@
-import { useIsMobile } from '@/hooks/use-mobile';
 'use client';
+
+import { useIsMobile } from '@/hooks/use-mobile';
 
 import { useMutation } from 'convex/react';
 import { useAuth } from '@/context/AuthContext';

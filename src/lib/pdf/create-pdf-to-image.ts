@@ -1,4 +1,5 @@
 import { revokeBlobUrl } from "./create-blob-url";
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
 export interface CreatePdfToImageProps {
     pdfBlob: Blob;
@@ -10,7 +11,7 @@ export interface CreatePdfToImageProps {
  */
 export const createPdfToImages = async ({ pdfBlob, scale = 2 }: CreatePdfToImageProps): Promise<Blob[]> => {
     const { pdfjs } = await import("react-pdf");
-    pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+    pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
     const pdfUrl = URL.createObjectURL(pdfBlob);
     try {

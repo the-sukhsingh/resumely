@@ -5,10 +5,11 @@ import { useEffect, useRef, useState } from "react";
 import PDFError from "./helper/pdf-error";
 import PDFLoading from "./helper/pdf-loading";
 import { Document, Page, pdfjs } from "react-pdf";
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { ResumeData, ResumeTemplate } from "@/types/resume";
 import { cloneDeep, debounce, isEqual } from "lodash";
 
-pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 
 const PDFViewer = ({ url }: { url: string | null; }) => {
@@ -70,32 +71,34 @@ const ResumePreview = ({ resumeData, theme }: { resumeData: ResumeData, theme: R
 
     useEffect(() => {
         debouncedSetData(resumeData);
+        return () => debouncedSetData.cancel();
     }, [resumeData, debouncedSetData]);
 
     // Effect to generate PDF when data changes
     useEffect(() => {
+        let cancelled = false;
+        let ownedUrl: string | null = null;
         setPdfError(null);
         (async () => {
             try {
                 const blob = await createPdfBlob({ resumeData: data, theme: theme});
+                if (cancelled) return;
                 const newUrl = createBlobUrl({ blob });
+                ownedUrl = newUrl;
                 setGeneratedPdfUrl(newUrl);
             } catch (err) {
+                if (cancelled) return;
                 setPdfError(String(err instanceof Error ? err.message : "An unknown error occurred while generating the PDF."));
-                if (generatedPdfUrl) {
-                    revokeBlobUrl({ url: generatedPdfUrl });
-                }
             }
         })();
 
         // Cleanup on component unmount or when data changes again (before new generation)
         return () => {
-            if (generatedPdfUrl) {
-                revokeBlobUrl({ url: generatedPdfUrl });
+            cancelled = true;
+            if (ownedUrl) {
+                revokeBlobUrl({ url: ownedUrl });
             }
         };
-        // Dont Include generatedPdfUrl in the dependency array as it will cause infinite re-renders
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [data, theme]);
 
     // If there is an error loading the PDF, show an error message
