@@ -275,15 +275,15 @@ export default function McpPage() {
                   <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Connect
                   </h2>
-                </div>
-
-                <div className="rounded-3xl border border-border/60 bg-card/40 backdrop-blur-xl p-4 sm:p-5 space-y-3.5">
                   <Link
                     href="/oauth/connections"
-                    className="flex w-fit ml-auto text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4"
+                    className="ml-auto text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4"
                   >
                     Manage connected apps
                   </Link>
+                </div>
+
+                <div className="rounded-3xl border border-border/60 bg-card/40 backdrop-blur-xl p-4 sm:p-5 space-y-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <AnimatedSwitcher<ConnectTab>
                       size="sm"
