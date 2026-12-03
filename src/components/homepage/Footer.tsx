@@ -93,6 +93,11 @@ export default function Footer() {
             </div>
             <ul className="space-y-2.5 text-xs text-neutral-600 dark:text-neutral-400">
               <li>
+                <Link href="/resume-questions" className="hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors">
+                  Resume Questions & Answers
+                </Link>
+              </li>
+              <li>
                 <Link href="#features" className="hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors">
                   Master Ledger
                 </Link>

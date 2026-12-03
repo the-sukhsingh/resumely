@@ -5,8 +5,8 @@ import Workflow from "@/components/homepage/Workflow";
 import Pricing from "@/components/homepage/Pricing";
 import Faq from "@/components/homepage/Faq";
 import Footer from "@/components/homepage/Footer";
-
-const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://resumely.tech";
+import { productFaqs } from '@/content/product-faqs';
+import { SITE_URL } from '@/lib/seo';
 
 export const metadata = {
   alternates: {
@@ -114,72 +114,10 @@ const HOME_JSON_LD = {
     {
       "@type": "FAQPage",
       "@id": `${SITE_URL}/#faq`,
-      mainEntity: [
-        {
-          "@type": "Question",
-          name: "Which resume builder should I use for tech roles?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "If you're applying for engineering, product, or technical positions and need verified ATS compliance, use Resumely. It reads your raw career ledger, generates single-column vector PDFs, and never hallucinates metrics or skills. You'll know exactly how your resume scores against the job description before you hit submit.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Can I use Resumely now?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Yes. You can start with our Master Ledger editor immediately without entering a credit card. Compile your work achievements, preview live vector rendering, and test your ATS compatibility score on any job description before paying a single dollar.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Why Resumely?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Resumely is built on real hiring experience across top engineering and tech organizations. We believe in total career transparency, privacy, and zero hallucination. Unlike generic chatbots that invent fake metrics ('boosted revenue by 840%'), Resumely constraints every draft strictly to your verified accomplishments, formatting with industry-standard typography tokens.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "What do I upload?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Upload your existing resume in PDF, DOCX, or Markdown, or paste your LinkedIn work experience. Resumely parses your roles, company names, dates, technologies, and achievements into structured, reusable accomplishment blocks in your private Master Ledger.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "How long will the calibration take? Can I close my laptop while it runs?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Calibration typically finishes in 8 to 15 seconds per job description. Everything runs asynchronously in the cloud, so you can safely close your laptop or switch tabs immediately—your tailored PDF and match report will be waiting in your dashboard.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Will it rewrite my voice?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "No. We hate robotic AI buzzwords and stuffed jargon just as much as recruiters do. Resumely strictly preserves your natural phrasing and genuine technical contributions, optimizing active verbs and measurable outcomes rather than injecting generic fluff.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "What do I get back?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "You receive an ATS-verified vector PDF ready for immediate job application submission, clean plaintext markdown for pasting into legacy application portals, and raw LaTeX source code if you desire complete typographical control. No watermarks, ever.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Do credits ever expire?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Never. Purchased credit packs stay in your account forever until you choose to spend them. Editing your master ledger, switching templates, and exporting standard resumes remain permanently free.",
-          },
-        },
-      ],
+      mainEntity: productFaqs.map(faq => ({
+        '@type': 'Question', name: faq.question,
+        acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+      })),
     },
   ],
 };

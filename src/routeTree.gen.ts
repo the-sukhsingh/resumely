@@ -30,6 +30,9 @@ import { Route as OauthActionRouteImport } from './routes/oauth.$action'
 import { Route as OauthAuthorizeRouteImport } from './routes/oauth.authorize'
 import { Route as OauthConnectionsRouteImport } from './routes/oauth.connections'
 import { Route as RIdRouteImport } from './routes/r.$id'
+import { Route as ResumeQuestionsIndexRouteImport } from './routes/resume-questions.index'
+import { Route as ResumeQuestionsSlugRouteImport } from './routes/resume-questions.$slug'
+import { Route as ResumeQuestionsEditorialPolicyRouteImport } from './routes/resume-questions.editorial-policy'
 import { Route as ResumeIndexRouteImport } from './routes/resume.index'
 import { Route as ResumeIdRouteImport } from './routes/resume.$id'
 import { Route as ResumeCreateRouteImport } from './routes/resume.create'
@@ -41,6 +44,7 @@ import { Route as ApiExtensionSessionRouteImport } from './routes/api.extension.
 import { Route as ApiExtensionSyncRouteImport } from './routes/api.extension.sync'
 import { Route as ApiResumeIdRouteImport } from './routes/api.resume.$id'
 import { Route as ApiWebhooksDodoPaymentsRouteImport } from './routes/api.webhooks.dodo-payments'
+import { Route as ResumeQuestionsTopicTopicRouteImport } from './routes/resume-questions.topic.$topic'
 import { Route as ResumeViewIdRouteImport } from './routes/resume.view.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -148,6 +152,22 @@ const RIdRoute = RIdRouteImport.update({
   path: '/r/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResumeQuestionsIndexRoute = ResumeQuestionsIndexRouteImport.update({
+  id: '/resume-questions/',
+  path: '/resume-questions/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResumeQuestionsSlugRoute = ResumeQuestionsSlugRouteImport.update({
+  id: '/resume-questions/$slug',
+  path: '/resume-questions/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResumeQuestionsEditorialPolicyRoute =
+  ResumeQuestionsEditorialPolicyRouteImport.update({
+    id: '/resume-questions/editorial-policy',
+    path: '/resume-questions/editorial-policy',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ResumeIndexRoute = ResumeIndexRouteImport.update({
   id: '/resume/',
   path: '/resume/',
@@ -203,6 +223,12 @@ const ApiWebhooksDodoPaymentsRoute = ApiWebhooksDodoPaymentsRouteImport.update({
   path: '/api/webhooks/dodo-payments',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResumeQuestionsTopicTopicRoute =
+  ResumeQuestionsTopicTopicRouteImport.update({
+    id: '/resume-questions/topic/$topic',
+    path: '/resume-questions/topic/$topic',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ResumeViewIdRoute = ResumeViewIdRouteImport.update({
   id: '/resume/view/$id',
   path: '/resume/view/$id',
@@ -231,8 +257,11 @@ export interface FileRoutesByFullPath {
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/connections': typeof OauthConnectionsRoute
   '/r/$id': typeof RIdRoute
+  '/resume-questions/$slug': typeof ResumeQuestionsSlugRoute
+  '/resume-questions/editorial-policy': typeof ResumeQuestionsEditorialPolicyRoute
   '/resume/$id': typeof ResumeIdRoute
   '/resume/create': typeof ResumeCreateRoute
+  '/resume-questions/': typeof ResumeQuestionsIndexRoute
   '/resume/': typeof ResumeIndexRoute
   '/api/ats/analyze': typeof ApiAtsAnalyzeRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -242,6 +271,7 @@ export interface FileRoutesByFullPath {
   '/api/extension/sync': typeof ApiExtensionSyncRoute
   '/api/resume/$id': typeof ApiResumeIdRoute
   '/api/webhooks/dodo-payments': typeof ApiWebhooksDodoPaymentsRoute
+  '/resume-questions/topic/$topic': typeof ResumeQuestionsTopicTopicRoute
   '/resume/view/$id': typeof ResumeViewIdRoute
 }
 export interface FileRoutesByTo {
@@ -266,8 +296,11 @@ export interface FileRoutesByTo {
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/connections': typeof OauthConnectionsRoute
   '/r/$id': typeof RIdRoute
+  '/resume-questions/$slug': typeof ResumeQuestionsSlugRoute
+  '/resume-questions/editorial-policy': typeof ResumeQuestionsEditorialPolicyRoute
   '/resume/$id': typeof ResumeIdRoute
   '/resume/create': typeof ResumeCreateRoute
+  '/resume-questions': typeof ResumeQuestionsIndexRoute
   '/resume': typeof ResumeIndexRoute
   '/api/ats/analyze': typeof ApiAtsAnalyzeRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -277,6 +310,7 @@ export interface FileRoutesByTo {
   '/api/extension/sync': typeof ApiExtensionSyncRoute
   '/api/resume/$id': typeof ApiResumeIdRoute
   '/api/webhooks/dodo-payments': typeof ApiWebhooksDodoPaymentsRoute
+  '/resume-questions/topic/$topic': typeof ResumeQuestionsTopicTopicRoute
   '/resume/view/$id': typeof ResumeViewIdRoute
 }
 export interface FileRoutesById {
@@ -302,8 +336,11 @@ export interface FileRoutesById {
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/connections': typeof OauthConnectionsRoute
   '/r/$id': typeof RIdRoute
+  '/resume-questions/$slug': typeof ResumeQuestionsSlugRoute
+  '/resume-questions/editorial-policy': typeof ResumeQuestionsEditorialPolicyRoute
   '/resume/$id': typeof ResumeIdRoute
   '/resume/create': typeof ResumeCreateRoute
+  '/resume-questions/': typeof ResumeQuestionsIndexRoute
   '/resume/': typeof ResumeIndexRoute
   '/api/ats/analyze': typeof ApiAtsAnalyzeRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -313,6 +350,7 @@ export interface FileRoutesById {
   '/api/extension/sync': typeof ApiExtensionSyncRoute
   '/api/resume/$id': typeof ApiResumeIdRoute
   '/api/webhooks/dodo-payments': typeof ApiWebhooksDodoPaymentsRoute
+  '/resume-questions/topic/$topic': typeof ResumeQuestionsTopicTopicRoute
   '/resume/view/$id': typeof ResumeViewIdRoute
 }
 export interface FileRouteTypes {
@@ -339,8 +377,11 @@ export interface FileRouteTypes {
     | '/oauth/authorize'
     | '/oauth/connections'
     | '/r/$id'
+    | '/resume-questions/$slug'
+    | '/resume-questions/editorial-policy'
     | '/resume/$id'
     | '/resume/create'
+    | '/resume-questions/'
     | '/resume/'
     | '/api/ats/analyze'
     | '/api/auth/$'
@@ -350,6 +391,7 @@ export interface FileRouteTypes {
     | '/api/extension/sync'
     | '/api/resume/$id'
     | '/api/webhooks/dodo-payments'
+    | '/resume-questions/topic/$topic'
     | '/resume/view/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -374,8 +416,11 @@ export interface FileRouteTypes {
     | '/oauth/authorize'
     | '/oauth/connections'
     | '/r/$id'
+    | '/resume-questions/$slug'
+    | '/resume-questions/editorial-policy'
     | '/resume/$id'
     | '/resume/create'
+    | '/resume-questions'
     | '/resume'
     | '/api/ats/analyze'
     | '/api/auth/$'
@@ -385,6 +430,7 @@ export interface FileRouteTypes {
     | '/api/extension/sync'
     | '/api/resume/$id'
     | '/api/webhooks/dodo-payments'
+    | '/resume-questions/topic/$topic'
     | '/resume/view/$id'
   id:
     | '__root__'
@@ -409,8 +455,11 @@ export interface FileRouteTypes {
     | '/oauth/authorize'
     | '/oauth/connections'
     | '/r/$id'
+    | '/resume-questions/$slug'
+    | '/resume-questions/editorial-policy'
     | '/resume/$id'
     | '/resume/create'
+    | '/resume-questions/'
     | '/resume/'
     | '/api/ats/analyze'
     | '/api/auth/$'
@@ -420,6 +469,7 @@ export interface FileRouteTypes {
     | '/api/extension/sync'
     | '/api/resume/$id'
     | '/api/webhooks/dodo-payments'
+    | '/resume-questions/topic/$topic'
     | '/resume/view/$id'
   fileRoutesById: FileRoutesById
 }
@@ -445,8 +495,11 @@ export interface RootRouteChildren {
   OauthAuthorizeRoute: typeof OauthAuthorizeRoute
   OauthConnectionsRoute: typeof OauthConnectionsRoute
   RIdRoute: typeof RIdRoute
+  ResumeQuestionsSlugRoute: typeof ResumeQuestionsSlugRoute
+  ResumeQuestionsEditorialPolicyRoute: typeof ResumeQuestionsEditorialPolicyRoute
   ResumeIdRoute: typeof ResumeIdRoute
   ResumeCreateRoute: typeof ResumeCreateRoute
+  ResumeQuestionsIndexRoute: typeof ResumeQuestionsIndexRoute
   ResumeIndexRoute: typeof ResumeIndexRoute
   ApiAtsAnalyzeRoute: typeof ApiAtsAnalyzeRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -456,6 +509,7 @@ export interface RootRouteChildren {
   ApiExtensionSyncRoute: typeof ApiExtensionSyncRoute
   ApiResumeIdRoute: typeof ApiResumeIdRoute
   ApiWebhooksDodoPaymentsRoute: typeof ApiWebhooksDodoPaymentsRoute
+  ResumeQuestionsTopicTopicRoute: typeof ResumeQuestionsTopicTopicRoute
   ResumeViewIdRoute: typeof ResumeViewIdRoute
 }
 
@@ -608,6 +662,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/resume-questions/': {
+      id: '/resume-questions/'
+      path: '/resume-questions'
+      fullPath: '/resume-questions/'
+      preLoaderRoute: typeof ResumeQuestionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resume-questions/$slug': {
+      id: '/resume-questions/$slug'
+      path: '/resume-questions/$slug'
+      fullPath: '/resume-questions/$slug'
+      preLoaderRoute: typeof ResumeQuestionsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resume-questions/editorial-policy': {
+      id: '/resume-questions/editorial-policy'
+      path: '/resume-questions/editorial-policy'
+      fullPath: '/resume-questions/editorial-policy'
+      preLoaderRoute: typeof ResumeQuestionsEditorialPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/resume/': {
       id: '/resume/'
       path: '/resume'
@@ -685,6 +760,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiWebhooksDodoPaymentsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/resume-questions/topic/$topic': {
+      id: '/resume-questions/topic/$topic'
+      path: '/resume-questions/topic/$topic'
+      fullPath: '/resume-questions/topic/$topic'
+      preLoaderRoute: typeof ResumeQuestionsTopicTopicRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/resume/view/$id': {
       id: '/resume/view/$id'
       path: '/resume/view/$id'
@@ -717,8 +799,11 @@ const rootRouteChildren: RootRouteChildren = {
   OauthAuthorizeRoute: OauthAuthorizeRoute,
   OauthConnectionsRoute: OauthConnectionsRoute,
   RIdRoute: RIdRoute,
+  ResumeQuestionsSlugRoute: ResumeQuestionsSlugRoute,
+  ResumeQuestionsEditorialPolicyRoute: ResumeQuestionsEditorialPolicyRoute,
   ResumeIdRoute: ResumeIdRoute,
   ResumeCreateRoute: ResumeCreateRoute,
+  ResumeQuestionsIndexRoute: ResumeQuestionsIndexRoute,
   ResumeIndexRoute: ResumeIndexRoute,
   ApiAtsAnalyzeRoute: ApiAtsAnalyzeRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
@@ -728,6 +813,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiExtensionSyncRoute: ApiExtensionSyncRoute,
   ApiResumeIdRoute: ApiResumeIdRoute,
   ApiWebhooksDodoPaymentsRoute: ApiWebhooksDodoPaymentsRoute,
+  ResumeQuestionsTopicTopicRoute: ResumeQuestionsTopicTopicRoute,
   ResumeViewIdRoute: ResumeViewIdRoute,
 }
 export const routeTree = rootRouteImport

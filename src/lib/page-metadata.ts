@@ -8,6 +8,8 @@ export const atsMetadata = {
 };
 
 export const indexMetadata = {
+  title: "Resume Builder, ATS Checker & Resume Answers",
+  description: "Build and tailor a resume from your real experience, check PDF readiness against a job description, and find practical answers to common resume questions.",
   alternates: {
     canonical: "/",
     types: {
@@ -26,11 +28,13 @@ export const mcpMetadata = {
 };
 
 export const privacyMetadata = {
+  alternates: { canonical: "/privacy" },
   title: "Privacy Policy | Resumely",
   description: "Learn how Resumely handles, protects, and retains your career data. Zero model training on your work history.",
 };
 
 export const securityMetadata = {
+  alternates: { canonical: "/security" },
   title: "Security & Infrastructure | Resumely",
   description: "Learn about the security standards, encryption protocols, and inference safeguards protecting your career ledger.",
 };
@@ -42,6 +46,7 @@ export const supportMetadata = {
 };
 
 export const termsMetadata = {
+  alternates: { canonical: "/terms" },
   title: "Terms of Service | Resumely",
   description: "Read the terms governing the use of Resumely's career engineering platform, credit packs, and vector compilers.",
 };

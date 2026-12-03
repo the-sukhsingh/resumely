@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ModeToggle } from "./theme/ThemeToggle";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
-import { Menu, LogOut, CreditCard, FileText, Briefcase, Terminal, ScanSearch } from "lucide-react";
+import { Menu, LogOut, CreditCard, FileText, Briefcase, Terminal, ScanSearch, BookOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePathname } from "@/lib/navigation";
 import ColoredButton from "./custom/colored-button";
@@ -42,6 +42,7 @@ const Navbar = () => {
             : []),
         { href: "/mcp", label: "MCP", icon: Terminal },
         { href: "/ats", label: "ATS", icon: ScanSearch },
+        { href: "/resume-questions", label: "Resume answers", icon: BookOpen },
     ];
 
     const activeHref =

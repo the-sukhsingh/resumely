@@ -8,7 +8,7 @@ import stylesheet from '@/app/globals.css?url';
 export const Route = createRootRoute({
   loader: () => getInitialAuth(),
   staleTime: Infinity,
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
@@ -20,6 +20,7 @@ export const Route = createRootRoute({
       { property: 'og:type', content: 'website' },
       { property: 'og:image', content: 'https://resumely.tech/og-image.png' },
       { name: 'twitter:card', content: 'summary_large_image' },
+      ...(matches.some(match => match.status === 'notFound' || match._notFound) || /^\/(resume(?:\/|$)|tracker(?:\/|$)|train(?:\/|$)|admin(?:\/|$)|auth(?:\/|$)|oauth(?:\/|$))/.test(matches.at(-1)?.pathname ?? '') ? [{ name: 'robots', content: 'noindex,nofollow' }] : []),
     ],
     links: [
       { rel: 'stylesheet', href: stylesheet },

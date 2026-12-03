@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "test:seo": "node scripts/test-seo.mjs",
     "test:oauth": "node scripts/test-oauth.mjs",
     "test:pdf": "node scripts/test-pdf.mjs",
     "dev": "vite dev",
