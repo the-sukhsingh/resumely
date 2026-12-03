@@ -19,7 +19,11 @@ export default defineConfig(async ({ mode }) => {
     plugins: [
       tailwindcss(),
       tanstackStart(),
-      ...(process.env.VERCEL ? [(await import('nitro/vite')).nitro({ preset: 'vercel' })] : []),
+      ...(process.env.VERCEL ? [(await import('nitro/vite')).nitro({
+        preset: 'vercel',
+        // The parser resolves worker/renderer files relative to its own package.
+        traceDeps: ['pdf-parse-new*'],
+      })] : []),
       react(),
     ],
     ssr: { external: ['pdf-parse-new', 'better-sqlite3'] },
