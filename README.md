@@ -1,5 +1,7 @@
 # Resumely 📝
 
+Local build, verification commands, and migration notes: [Local performance guide](docs/local-performance.md).
+
 Resumely is an AI-powered resume builder and management platform designed to help users seamlessly tailor their resumes to specific job descriptions. It leverages AI to analyze job descriptions, manage master resumes, and generate targeted versions of your resume with a beautiful, interactive UI.
 
 ## Features ✨
@@ -13,7 +15,7 @@ Resumely is an AI-powered resume builder and management platform designed to hel
 
 ## Tech Stack 🛠️
 
-- **Frontend:** [Next.js](https://nextjs.org/) (App Router), React, [Tailwind CSS](https://tailwindcss.com/), [shadcn/ui](https://ui.shadcn.com/)
+- **Frontend:** [TanStack Start](https://tanstack.com/start) with Vite and TanStack Router, React, [Tailwind CSS](https://tailwindcss.com/), [shadcn/ui](https://ui.shadcn.com/)
 - **Backend & Database:** [Convex](https://convex.dev/) (Real-time backend, database, and functions)
 - **Animations:** [Motion](https://motion.dev/) (motion/react)
 - **Icons:** [Lucide React](https://lucide.dev/)
@@ -22,7 +24,7 @@ Resumely is an AI-powered resume builder and management platform designed to hel
 
 ### Prerequisites
 
-- Node.js (v18.17 or higher)
+- Node.js 22.12 or higher
 - npm, pnpm, or bun
 - A Convex account
 
@@ -46,7 +48,7 @@ Resumely is an AI-powered resume builder and management platform designed to hel
    ```
    *This will prompt you to log in to Convex and configure your project. It will automatically provision your backend and create a `.env.local` file with your deployment URLs.*
 
-4. **Run the Next.js development server:**
+4. **Run the TanStack Start development server:**
    ```bash
    npm run dev
    ```

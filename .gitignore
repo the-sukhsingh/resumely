@@ -54,3 +54,4 @@ next-env.d.ts
 /artifacts/local-*.png
 /artifacts/local-*.mjs
 /artifacts/start-lint.json
+/artifacts/*.test.cjs
