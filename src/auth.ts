@@ -1,11 +1,17 @@
-import NextAuth from "next-auth";
-import Google from "next-auth/providers/google";
+import { Auth, type AuthConfig } from "@auth/core";
+import { getRequest, appendResponseHeader } from "@tanstack/react-start/server";
+import Google from "@auth/core/providers/google";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../convex/_generated/api";
 
 const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
 
-export const { handlers, signIn, signOut, auth } = NextAuth({
+export function getAuthConfig(request: Request): AuthConfig {
+    const url = new URL(request.url);
+    const secure = url.protocol === 'https:';
+    const domain = url.hostname === 'resumely.tech' || url.hostname.endsWith('.resumely.tech') ? '.resumely.tech' : undefined;
+    return {
+    basePath: "/api/auth",
     providers: [
         Google({
             clientId: process.env.AUTH_GOOGLE_ID!,
@@ -16,77 +22,78 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     trustHost: true,
     cookies: {
         sessionToken: {
-            name: `${process.env.NODE_ENV === "production" ? "__Secure-" : ""}next-auth.session-token`,
+            name: `${secure ? "__Secure-" : ""}next-auth.session-token`,
             options: {
                 httpOnly: true,
                 sameSite: "lax",
                 path: "/",
-                secure: process.env.NODE_ENV === "production",
-                domain: process.env.NODE_ENV === "production" ? ".resumely.tech" : undefined,
+                secure,
+                domain,
             },
         },
         callbackUrl: {
-            name: `${process.env.NODE_ENV === "production" ? "__Secure-" : ""}next-auth.callback-url`,
+            name: `${secure ? "__Secure-" : ""}next-auth.callback-url`,
             options: {
                 httpOnly: true,
                 sameSite: "lax",
                 path: "/",
-                secure: process.env.NODE_ENV === "production",
-                domain: process.env.NODE_ENV === "production" ? ".resumely.tech" : undefined,
+                secure,
+                domain,
             },
         },
         csrfToken: {
-            name: `${process.env.NODE_ENV === "production" ? "__Secure-" : ""}next-auth.csrf-token`,
+            name: `${secure ? "__Secure-" : ""}next-auth.csrf-token`,
             options: {
                 httpOnly: true,
                 sameSite: "lax",
                 path: "/",
-                secure: process.env.NODE_ENV === "production",
-                domain: process.env.NODE_ENV === "production" ? ".resumely.tech" : undefined,
+                secure,
+                domain,
             },
         },
         pkceCodeVerifier: {
-            name: `${process.env.NODE_ENV === "production" ? "__Secure-" : ""}next-auth.pkce.code_verifier`,
+            name: `${secure ? "__Secure-" : ""}next-auth.pkce.code_verifier`,
             options: {
                 httpOnly: true,
                 sameSite: "lax",
                 path: "/",
-                secure: process.env.NODE_ENV === "production",
-                domain: process.env.NODE_ENV === "production" ? ".resumely.tech" : undefined,
+                secure,
+                domain,
             },
         },
         state: {
-            name: `${process.env.NODE_ENV === "production" ? "__Secure-" : ""}next-auth.state`,
+            name: `${secure ? "__Secure-" : ""}next-auth.state`,
             options: {
                 httpOnly: true,
                 sameSite: "lax",
                 path: "/",
-                secure: process.env.NODE_ENV === "production",
-                domain: process.env.NODE_ENV === "production" ? ".resumely.tech" : undefined,
+                secure,
+                domain,
             },
         },
         nonce: {
-            name: `${process.env.NODE_ENV === "production" ? "__Secure-" : ""}next-auth.nonce`,
+            name: `${secure ? "__Secure-" : ""}next-auth.nonce`,
             options: {
                 httpOnly: true,
                 sameSite: "lax",
                 path: "/",
-                secure: process.env.NODE_ENV === "production",
-                domain: process.env.NODE_ENV === "production" ? ".resumely.tech" : undefined,
+                secure,
+                domain,
             },
         },
     },
     callbacks: {
-        async signIn({ user, account, profile }) {
+        async signIn({ user }) {
             if (!user.email) return false;
 
             try {
                 // Upsert user in Convex
-                await convex.mutation(api.users.upsertUser, {
+                const userId = await convex.mutation(api.users.upsertUser, {
                     email: user.email,
                     name: user.name || "Unknown",
                     imageUrl: user.image || undefined,
                 });
+                user.id = userId;
                 return true;
             } catch (error) {
                 console.error("Error saving user to Convex:", error);
@@ -94,20 +101,17 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             }
         },
         async session({ session, token }) {
-            if (session.user && session.user.email) {
-                // Fetch user from Convex to get the user ID and credits
-                const convexUser = await convex.query(api.users.getUserByEmail, {
-                    email: session.user.email,
-                });
-                if (convexUser) {
-                    session.user.id = convexUser._id;
-                }
-            }
+            if (session.user && typeof token.convexId === "string") session.user.id = token.convexId;
             return session;
         },
         async jwt({ token, user }) {
             if (user) {
-                token.id = user.id;
+                token.convexId = user.id;
+            }
+            // Upgrade pre-migration sessions once; subsequent reads stay local.
+            if (!token.convexId && token.email) {
+                const profile = await convex.query(api.users.getUserByEmail, { email: token.email });
+                if (profile) token.convexId = profile._id;
             }
             return token;
         },
@@ -115,4 +119,17 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     pages: {
         signIn: "/",
     },
-});
+ };
+}
+
+export const handleAuth = (request: Request) => Auth(request, getAuthConfig(request));
+
+export async function auth() {
+    const request = getRequest();
+    if (!request.headers.get('cookie')?.includes('next-auth.session-token')) return null;
+    const url = new URL('/api/auth/session', request.url);
+    const response = await Auth(new Request(url, { headers: request.headers }), getAuthConfig(request));
+    for (const cookie of response.headers.getSetCookie()) appendResponseHeader('set-cookie', cookie);
+    const session = await response.json();
+    return session?.user ? session as import('@auth/core/types').Session : null;
+}

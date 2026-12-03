@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import React from "react";
 import Hero from "@/components/homepage/Hero";
 import FeatureShowcase from "@/components/homepage/FeatureShowcase";
@@ -9,7 +8,7 @@ import Footer from "@/components/homepage/Footer";
 
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://resumely.tech";
 
-export const metadata: Metadata = {
+export const metadata = {
   alternates: {
     canonical: "/",
     types: {

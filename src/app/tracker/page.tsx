@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import Link from 'next/link';
+import Link from "@/components/navigation/Link";
 import { useAuth } from '@/context/AuthContext';
 import { useQuery } from 'convex/react';
 import { api } from '../../../convex/_generated/api';

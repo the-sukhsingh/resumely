@@ -1,4 +1,3 @@
-import { NextRequest, NextResponse } from "next/server";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../../../../../convex/_generated/api";
 import { Id } from "../../../../../convex/_generated/dataModel";
@@ -12,15 +11,15 @@ const CORS_HEADERS = {
 };
 
 export async function OPTIONS() {
-  return new NextResponse(null, {
+  return new Response(null, {
     status: 204,
     headers: CORS_HEADERS,
   });
 }
 
-export async function GET(request: NextRequest) {
+export async function GET(request: Request) {
   try {
-    const searchParams = request.nextUrl.searchParams;
+    const searchParams = new URL(request.url).searchParams;
     const userId = searchParams.get("userId");
     const email = searchParams.get("email");
 
@@ -34,7 +33,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (!resolvedUserId) {
-      return NextResponse.json(
+      return Response.json(
         { success: false, error: "userId or email is required" },
         { status: 400, headers: CORS_HEADERS }
       );
@@ -44,20 +43,20 @@ export async function GET(request: NextRequest) {
       userId: resolvedUserId as Id<"users">,
     });
 
-    return NextResponse.json(
+    return Response.json(
       { success: true, applications },
       { headers: CORS_HEADERS }
     );
   } catch (error: any) {
     console.error("Error in GET /api/extension/jobs:", error);
-    return NextResponse.json(
+    return Response.json(
       { success: false, error: error.message || "Failed to fetch jobs" },
       { status: 500, headers: CORS_HEADERS }
     );
   }
 }
 
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
   try {
     const body = await request.json();
     const {
@@ -89,7 +88,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (!targetUserId) {
-      return NextResponse.json(
+      return Response.json(
         {
           success: false,
           error: "Valid userId or email is required to save job to Resumely Tracker",
@@ -99,7 +98,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (!company || !title) {
-      return NextResponse.json(
+      return Response.json(
         {
           success: false,
           error: "Job company and title are required",
@@ -143,7 +142,7 @@ export async function POST(request: NextRequest) {
       tags: Array.isArray(tags) ? tags : ["Extension"],
     });
 
-    return NextResponse.json(
+    return Response.json(
       {
         success: true,
         applicationId,
@@ -154,7 +153,7 @@ export async function POST(request: NextRequest) {
     );
   } catch (error: any) {
     console.error("Error in POST /api/extension/jobs:", error);
-    return NextResponse.json(
+    return Response.json(
       { success: false, error: error.message || "Failed to save job" },
       { status: 500, headers: CORS_HEADERS }
     );

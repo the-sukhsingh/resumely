@@ -46,3 +46,11 @@ next-env.d.ts
 # MCP server build output & local deps
 /mcp/node_modules
 /mcp/dist
+# TanStack Start / Vite
+/dist/
+/.tanstack/
+/artifacts/start-*.log
+/artifacts/local-*.json
+/artifacts/local-*.png
+/artifacts/local-*.mjs
+/artifacts/start-lint.json

@@ -1,10 +1,9 @@
 import React from "react";
-import Link from "next/link";
-import type { Metadata } from "next";
+import Link from "@/components/navigation/Link";
 import { ArrowLeft, Shield, Server, Lock, Cpu, Mail } from "lucide-react";
 import Footer from "@/components/homepage/Footer";
 
-export const metadata: Metadata = {
+export const metadata = {
   title: "Security & Infrastructure | Resumely",
   description: "Learn about the security standards, encryption protocols, and inference safeguards protecting your career ledger.",
 };

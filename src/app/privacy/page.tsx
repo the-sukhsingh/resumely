@@ -1,10 +1,9 @@
 import React from "react";
-import Link from "next/link";
-import type { Metadata } from "next";
+import Link from "@/components/navigation/Link";
 import { ArrowLeft, Lock, EyeOff, FileText, Mail } from "lucide-react";
 import Footer from "@/components/homepage/Footer";
 
-export const metadata: Metadata = {
+export const metadata = {
   title: "Privacy Policy | Resumely",
   description: "Learn how Resumely handles, protects, and retains your career data. Zero model training on your work history.",
 };

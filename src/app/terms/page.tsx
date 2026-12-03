@@ -1,10 +1,9 @@
 import React from "react";
-import Link from "next/link";
-import type { Metadata } from "next";
+import Link from "@/components/navigation/Link";
 import { ArrowLeft, Scale, Clock, Award, Mail } from "lucide-react";
 import Footer from "@/components/homepage/Footer";
 
-export const metadata: Metadata = {
+export const metadata = {
   title: "Terms of Service | Resumely",
   description: "Read the terms governing the use of Resumely's career engineering platform, credit packs, and vector compilers.",
 };

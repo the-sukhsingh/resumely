@@ -1,4 +1,3 @@
-import { NextRequest, NextResponse } from "next/server";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { ResumelyApiClient } from "@/lib/mcp/api";
 import { createResumelyServer } from "@/lib/mcp/server";
@@ -8,8 +7,8 @@ import { oauthStore } from "@/lib/oauth/store";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-async function handleMcpRequest(req: NextRequest): Promise<Response> {
-  const unauthorized = () => NextResponse.json(
+async function handleMcpRequest(req: Request): Promise<Response> {
+  const unauthorized = () => Response.json(
     { error: "Connect your Resumely account to access this MCP server." },
     { status: 401, headers: { "WWW-Authenticate": `Bearer resource_metadata="${oauthOrigin()}/.well-known/oauth-protected-resource/api/mcp", scope="${OAUTH_SCOPE}"`, "Cache-Control": "no-store" } }
   );
@@ -34,14 +33,14 @@ async function handleMcpRequest(req: NextRequest): Promise<Response> {
   return handler.fetch(req);
 }
 
-export async function GET(req: NextRequest) {
+export async function GET(req: Request) {
   return handleMcpRequest(req);
 }
 
-export async function POST(req: NextRequest) {
+export async function POST(req: Request) {
   return handleMcpRequest(req);
 }
 
-export async function DELETE(req: NextRequest) {
+export async function DELETE(req: Request) {
   return handleMcpRequest(req);
 }

@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import dynamic from 'next/dynamic';
-import { useRouter } from 'next/navigation';
+import dynamic from "@/components/ClientLazy";
+import { useRouter } from "@/lib/navigation";
 import { toast } from 'sonner';
 import { ResumeData, ResumeTemplate } from '@/types/resume';
 import { createPdfBlob } from '@/lib/pdf/create-pdf-blob';

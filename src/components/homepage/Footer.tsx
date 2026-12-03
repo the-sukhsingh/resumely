@@ -1,9 +1,9 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import Link from "@/components/navigation/Link";
 import { ArrowUpRight, ArrowUp } from "lucide-react";
-import { signIn } from "next-auth/react";
+import { signIn } from "@/lib/auth-client";
 import { useAuth } from "@/context/AuthContext";
 import ColoredButton from "@/components/custom/colored-button";
 

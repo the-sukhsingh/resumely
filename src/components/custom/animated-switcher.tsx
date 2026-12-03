@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from "@/components/navigation/Link";
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/lib/utils';
 

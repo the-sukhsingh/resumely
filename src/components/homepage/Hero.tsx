@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useRef } from "react";
-import Link from "next/link";
+import Link from "@/components/navigation/Link";
 import { ChevronRight } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { signIn } from "next-auth/react";
+import { signIn } from "@/lib/auth-client";
 import { motion, useScroll, useTransform, useReducedMotion } from "motion/react";
 import { BarsPreview } from "@/components/custom/bg-shader";
 import ColoredButton from "@/components/custom/colored-button";

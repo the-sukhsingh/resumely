@@ -1,4 +1,3 @@
-import { NextRequest, NextResponse } from "next/server";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../../../../../convex/_generated/api";
 import { Id } from "../../../../../convex/_generated/dataModel";
@@ -12,15 +11,15 @@ const CORS_HEADERS = {
 };
 
 export async function OPTIONS() {
-  return new NextResponse(null, {
+  return new Response(null, {
     status: 204,
     headers: CORS_HEADERS,
   });
 }
 
-export async function GET(request: NextRequest) {
+export async function GET(request: Request) {
   try {
-    const searchParams = request.nextUrl.searchParams;
+    const searchParams = new URL(request.url).searchParams;
     const email = searchParams.get("email");
     const userId = searchParams.get("userId");
 
@@ -44,7 +43,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (!user) {
-      return NextResponse.json(
+      return Response.json(
         {
           success: true,
           status: "ready",
@@ -61,7 +60,7 @@ export async function GET(request: NextRequest) {
       convex.query(api.resumeVersions.getResumeVersionsByUser, { userId: typedUserId }),
     ]);
 
-    return NextResponse.json(
+    return Response.json(
       {
         success: true,
         user: {
@@ -79,14 +78,14 @@ export async function GET(request: NextRequest) {
     );
   } catch (error: any) {
     console.error("Error in GET /api/extension/sync:", error);
-    return NextResponse.json(
+    return Response.json(
       { success: false, error: error.message || "Failed to sync" },
       { status: 500, headers: CORS_HEADERS }
     );
   }
 }
 
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
     const email = body.email;
@@ -111,7 +110,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (!user) {
-      return NextResponse.json(
+      return Response.json(
         {
           success: false,
           error: "User not found. Please log in to Resumely or verify your email.",
@@ -126,7 +125,7 @@ export async function POST(request: NextRequest) {
       convex.query(api.resumeVersions.getResumeVersionsByUser, { userId: typedUserId }),
     ]);
 
-    return NextResponse.json(
+    return Response.json(
       {
         success: true,
         user: {
@@ -144,7 +143,7 @@ export async function POST(request: NextRequest) {
     );
   } catch (error: any) {
     console.error("Error in POST /api/extension/sync:", error);
-    return NextResponse.json(
+    return Response.json(
       { success: false, error: error.message || "Failed to sync" },
       { status: 500, headers: CORS_HEADERS }
     );

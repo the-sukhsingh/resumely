@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import Link from "@/components/navigation/Link";
 import { AtsReport } from "@/types/ats";
 import ScoreGauge from "./ScoreGauge";
 import ColoredButton from "@/components/custom/colored-button";

@@ -1,16 +1,16 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/navigation/Link";
 import { useAuth } from "@/context/AuthContext";
-import { signIn, signOut } from "next-auth/react";
+import { signIn, signOut } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ModeToggle } from "./theme/ThemeToggle";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Menu, LogOut, CreditCard, FileText, Briefcase, Terminal, ScanSearch } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/lib/navigation";
 import ColoredButton from "./custom/colored-button";
 import AnimatedSwitcher from "./custom/animated-switcher";
 import WorkspaceWarmer from "./workspace/WorkspaceWarmer";
@@ -71,7 +71,7 @@ const Navbar = () => {
                     </Link>
 
                     {/* Desktop Links Switcher */}
-                    {isAuthenticated && user && <WorkspaceWarmer userId={user._id} />}
+                    {isAuthenticated && user && (pathname === '/resume' || pathname === '/tracker') && <WorkspaceWarmer userId={user._id} />}
                     <div className="hidden md:flex items-center absolute left-1/2 -translate-x-1/2">
                         <AnimatedSwitcher
                             value={activeHref}

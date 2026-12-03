@@ -1,20 +1,21 @@
 "use client"
-import React from 'react'
+import React, { useState } from 'react'
 import { ThemeProvider } from './theme/ThemeProvider'
 import { TooltipProvider } from './ui/tooltip'
 import { ConvexProvider, ConvexReactClient } from "convex/react";
-import { SessionProvider } from "next-auth/react";
+import { SessionProvider } from "@/lib/auth-client";
 
 import { AuthProvider } from '@/context/AuthContext';
-const convex = new ConvexReactClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
+import type { getInitialAuth } from '@/server/session';
 
-const Providers = ({ children }: { children: React.ReactNode }) => {
+const Providers = ({ children, initialAuth }: { children: React.ReactNode; initialAuth: Awaited<ReturnType<typeof getInitialAuth>> }) => {
+    const [convex] = useState(() => new ConvexReactClient(process.env.NEXT_PUBLIC_CONVEX_URL!));
     return (
         <ThemeProvider>
             <TooltipProvider>
                 <ConvexProvider client={convex}>
-                    <SessionProvider>
-                        <AuthProvider>
+                    <SessionProvider session={initialAuth.session}>
+                        <AuthProvider initialUser={initialAuth.user}>
                             {children}
                         </AuthProvider>
                     </SessionProvider>

@@ -1,4 +1,3 @@
-import { NextRequest, NextResponse } from "next/server";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../../../../../convex/_generated/api";
 import { Id } from "../../../../../convex/_generated/dataModel";
@@ -12,15 +11,15 @@ const CORS_HEADERS = {
 };
 
 export async function OPTIONS() {
-  return new NextResponse(null, {
+  return new Response(null, {
     status: 204,
     headers: CORS_HEADERS,
   });
 }
 
-export async function GET(request: NextRequest) {
+export async function GET(request: Request) {
   try {
-    const searchParams = request.nextUrl.searchParams;
+    const searchParams = new URL(request.url).searchParams;
     const userId = searchParams.get("userId");
     const email = searchParams.get("email");
 
@@ -34,7 +33,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (!resolvedUserId) {
-      return NextResponse.json(
+      return Response.json(
         { success: false, error: "userId or email is required" },
         { status: 400, headers: CORS_HEADERS }
       );
@@ -62,7 +61,7 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    return NextResponse.json(
+    return Response.json(
       {
         success: true,
         resumes: allResumes,
@@ -72,7 +71,7 @@ export async function GET(request: NextRequest) {
     );
   } catch (error: any) {
     console.error("Error in GET /api/extension/resumes:", error);
-    return NextResponse.json(
+    return Response.json(
       { success: false, error: error.message || "Failed to fetch resumes" },
       { status: 500, headers: CORS_HEADERS }
     );

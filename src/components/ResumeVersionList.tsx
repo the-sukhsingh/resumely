@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from "@/lib/navigation";
 import { useMutation, useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { Id, Doc } from '../../convex/_generated/dataModel';
-import Link from 'next/link';
+import Link from "@/components/navigation/Link";
 import ResumeUploader from './ResumeUploader';
 import {
   TrashDuo,

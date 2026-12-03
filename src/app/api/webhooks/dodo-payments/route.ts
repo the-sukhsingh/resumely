@@ -1,10 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
 import DodoPayments from 'dodopayments';
 import { ConvexHttpClient } from 'convex/browser';
 import { api } from '../../../../../convex/_generated/api';
 import { Id } from '../../../../../convex/_generated/dataModel';
 
-export async function POST(req: NextRequest) {
+export async function POST(req: Request) {
   const webhookSecret = process.env.DODO_PAYMENTS_WEBHOOK_SECRET || process.env.DODO_PAYMENTS_WEBHOOK_KEY || '';
 
   const dodo = new DodoPayments({
@@ -27,7 +26,7 @@ export async function POST(req: NextRequest) {
       event = dodo.webhooks.unwrap(rawBody, { headers: webhookHeaders as Record<string, string> });
     } catch (err: any) {
       console.error('Webhook signature verification failed:', err);
-      return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
+      return Response.json({ error: 'Invalid signature' }, { status: 401 });
     }
 
     // Process the payment.succeeded event
@@ -37,7 +36,7 @@ export async function POST(req: NextRequest) {
 
       if (!metadata || !metadata.userId || !metadata.creditAmount) {
         console.error('Webhook payload is missing required metadata fields:', metadata);
-        return NextResponse.json(
+        return Response.json(
           { error: 'Missing userId or creditAmount in webhook metadata' },
           { status: 400 }
         );
@@ -49,7 +48,7 @@ export async function POST(req: NextRequest) {
 
       if (isNaN(creditAmount)) {
         console.error('Invalid creditAmount in metadata:', metadata.creditAmount);
-        return NextResponse.json({ error: 'Invalid creditAmount' }, { status: 400 });
+        return Response.json({ error: 'Invalid creditAmount' }, { status: 400 });
       }
 
       // Initialize Convex HttpClient
@@ -65,10 +64,10 @@ export async function POST(req: NextRequest) {
       console.log(`Successfully credited ${creditAmount} credits to user ${userId} for ${planType} package.`);
     }
 
-    return NextResponse.json({ received: true }, { status: 200 });
+    return Response.json({ received: true }, { status: 200 });
   } catch (error: any) {
     console.error('Error handling Dodo Payments webhook:', error);
-    return NextResponse.json(
+    return Response.json(
       { error: error.message || 'Webhook handler internal error' },
       { status: 500 }
     );

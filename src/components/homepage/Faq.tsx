@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/navigation/Link";
 import { motion, AnimatePresence, LayoutGroup, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import ColoredButton from "@/components/custom/colored-button";

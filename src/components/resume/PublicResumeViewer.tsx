@@ -2,8 +2,8 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
-import Link from 'next/link';
-import dynamic from 'next/dynamic';
+import Link from "@/components/navigation/Link";
+import dynamic from "@/components/ClientLazy";
 import { useQuery } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { ResumeData, ResumeTemplate } from '@/types/resume';
@@ -46,12 +46,14 @@ const ResumePreview = dynamic(() => import('@/components/resume/preview/resume-p
 
 interface PublicResumeViewerProps {
   resumeId: string;
+  initialResume?: Awaited<ReturnType<typeof import('@/server/public-resume').getPublicResume>>;
 }
 
-export default function PublicResumeViewer({ resumeId }: PublicResumeViewerProps) {
-  const resume = useQuery(api.resumeVersions.getPublicResumeVersion, {
+export default function PublicResumeViewer({ resumeId, initialResume }: PublicResumeViewerProps) {
+  const liveResume = useQuery(api.resumeVersions.getPublicResumeVersion, {
     resumeId,
   });
+  const resume = liveResume === undefined ? initialResume : liveResume;
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
@@ -467,7 +469,7 @@ export default function PublicResumeViewer({ resumeId }: PublicResumeViewerProps
       </main>
 
       {/* Hide header and non-resume chrome during print */}
-      <style jsx global>{`
+      <style>{`
         @media print {
           header, nav, button, footer {
             display: none !important;

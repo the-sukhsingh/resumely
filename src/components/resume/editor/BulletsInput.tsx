@@ -170,7 +170,7 @@ export const BulletsInput: React.FC<BulletsInputProps> = ({
 
       const rawLines = pasteText.split('\n');
       const cleanedLines = rawLines
-        .map((line) => line.replace(/^[\s•\-\*\u2022\u2023\u25E6\u2043\u2219\d+\.]\s*/, '').trim())
+        .map((line) => line.replace(/^[\s•\-*\u2022\u2023\u25E6\u2043\u2219\d+.]\s*/, '').trim())
         .filter((line) => line.length > 0);
 
       if (cleanedLines.length === 0) return;

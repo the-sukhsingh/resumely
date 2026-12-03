@@ -1,17 +1,16 @@
-import { NextRequest, NextResponse } from "next/server";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../../../../../convex/_generated/api";
 
 const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
 
 export async function GET(
-  request: NextRequest,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await params;
     if (!id) {
-      return NextResponse.json(
+      return Response.json(
         { success: false, error: "Resume ID is required" },
         { status: 400 }
       );
@@ -22,13 +21,13 @@ export async function GET(
     });
 
     if (!resume) {
-      return NextResponse.json(
+      return Response.json(
         { success: false, error: "Resume not found" },
         { status: 404 }
       );
     }
 
-    return NextResponse.json(
+    return Response.json(
       {
         success: true,
         resume,
@@ -45,7 +44,7 @@ export async function GET(
     );
   } catch (error: any) {
     console.error("Error in GET /api/resume/[id]:", error);
-    return NextResponse.json(
+    return Response.json(
       { success: false, error: error.message || "Failed to fetch resume" },
       { status: 500 }
     );
@@ -53,7 +52,7 @@ export async function GET(
 }
 
 export async function OPTIONS() {
-  return new NextResponse(null, {
+  return new Response(null, {
     status: 204,
     headers: {
       "Access-Control-Allow-Origin": "*",

@@ -1,4 +1,3 @@
-import { NextRequest, NextResponse } from "next/server";
 import pdf from "pdf-parse-new";
 import { ConvexHttpClient } from "convex/browser";
 import { auth } from "@/auth";
@@ -39,7 +38,7 @@ async function extractTextFromPdfFile(file: File): Promise<string> {
   return extractedText;
 }
 
-export async function POST(req: NextRequest) {
+export async function POST(req: Request) {
   try {
     const contentType = req.headers.get("content-type") || "";
     let resumeText = "";
@@ -66,7 +65,7 @@ export async function POST(req: NextRequest) {
       } else if (typeof textRaw === "string") {
         resumeText = textRaw.trim();
       } else {
-        return NextResponse.json(
+        return Response.json(
           { error: "Please upload a PDF resume file to analyze." },
           { status: 400 }
         );
@@ -84,7 +83,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (resumeText.length < 50) {
-      return NextResponse.json(
+      return Response.json(
         { error: "Resume text is too short. Please upload a complete resume PDF." },
         { status: 422 }
       );
@@ -101,7 +100,7 @@ export async function POST(req: NextRequest) {
         jobDescription,
       });
 
-      return NextResponse.json({
+      return Response.json({
         authenticated: false,
         fileName,
         resumeText,
@@ -114,7 +113,7 @@ export async function POST(req: NextRequest) {
       jobDescription,
     });
 
-    return NextResponse.json({
+    return Response.json({
       authenticated: true,
       fileName,
       resumeText,
@@ -130,6 +129,6 @@ export async function POST(req: NextRequest) {
       message.includes("10MB limit")
         ? 422
         : 500;
-    return NextResponse.json({ error: message }, { status });
+    return Response.json({ error: message }, { status });
   }
 }

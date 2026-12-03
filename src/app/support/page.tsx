@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/navigation/Link";
 import Footer from "@/components/homepage/Footer";
 
-export const metadata: Metadata = {
+export const metadata = {
   title: "Support",
   description: "Get help with Resumely resumes, job tracking, credits, and the ChatGPT and Codex plugin.",
   alternates: { canonical: "/support" },

@@ -1,10 +1,10 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import Link from "@/components/navigation/Link";
 import { Check, ArrowRight } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { signIn } from "next-auth/react";
+import { signIn } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import ColoredButton from "@/components/custom/colored-button";
 import BlinkingGrid from "@/components/custom/blinking-grid";

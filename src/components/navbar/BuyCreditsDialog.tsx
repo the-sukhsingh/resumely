@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2, ShieldCheck, ArrowRight, Check, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import Link from 'next/link';
+import Link from "@/components/navigation/Link";
 
 interface Props {
   open: boolean;

@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from "@/components/navigation/Link";
 import { useAuth } from '@/context/AuthContext';
 import ResumeVersionList from '@/components/ResumeVersionList';
 import { PaymentStatusDialog } from '@/components/resume/PaymentStatusDialog';

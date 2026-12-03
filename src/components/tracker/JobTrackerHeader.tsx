@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import Link from 'next/link';
+import Link from "@/components/navigation/Link";
 import { TrackedJobApplication, JobStage, STAGE_CONFIGS } from './types';
 import AddTrackedJobDialog from './AddTrackedJobDialog';
 import { Id } from '../../../convex/_generated/dataModel';

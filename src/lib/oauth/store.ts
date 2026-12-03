@@ -1,10 +1,9 @@
-import "server-only";
 import { createHmac } from "node:crypto";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../../../convex/_generated/api";
 import { OAuthError } from "./protocol";
 
-// Only the Next.js server signs these assertions. Browser callers never receive
+// Only the application server signs these assertions. Browser callers never receive
 // the bridge key and cannot choose the identity in an approval assertion.
 export async function oauthStore(operation: string, args: Record<string, unknown>) {
   const secret = process.env.OAUTH_BRIDGE_SECRET;

@@ -1,8 +1,7 @@
-import type { MetadataRoute } from "next";
 
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://resumely.tech";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default function sitemap() {
   const lastModified = new Date("2026-10-20T00:00:00.000Z");
 
   return [

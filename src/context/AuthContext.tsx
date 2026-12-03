@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, ReactNode, useEffect } from "react";
-import { useSession } from "next-auth/react";
+import { useSession } from "@/lib/auth-client";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { Id } from "../../convex/_generated/dataModel";
@@ -30,7 +30,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // Provider component
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({ children, initialUser }: { children: ReactNode; initialUser?: User | null }) {
     const { data: session, status } = useSession();
     const upsertUser = useMutation(api.users.upsertUser);
 
@@ -40,7 +40,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         session?.user?.email ? { email: session.user.email } : "skip"
     );
 
-    const isLoading = status === "loading" || (session && convexUser === undefined);
+    // A server-verified profile is available immediately while the live subscription connects.
+    // Never carry a previous account's profile into another session.
+    const user = convexUser === undefined && initialUser?.email === session?.user?.email
+        ? initialUser : convexUser;
+    const isLoading = status === "loading" || (!!session && user === undefined);
 
     // Sync user to Convex when session exists but user doesn't
     useEffect(() => {
@@ -59,9 +63,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 
     const value: AuthContextType = {
-        user: convexUser as User | null | undefined,
+        user: session ? user as User | null | undefined : null,
         isLoading: isLoading as boolean,
-        isAuthenticated: !!session && !!convexUser,
+        isAuthenticated: !!session && !!user,
         session,
     };
 

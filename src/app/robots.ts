@@ -1,4 +1,3 @@
-import type { MetadataRoute } from "next";
 
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://resumely.tech";
 
@@ -23,7 +22,7 @@ const PUBLIC_ALLOW = [
   "/llms.txt",
 ];
 
-export default function robots(): MetadataRoute.Robots {
+export default function robots() {
   return {
     rules: [
       {

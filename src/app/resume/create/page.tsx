@@ -9,7 +9,7 @@ import {
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import { Button } from '@/components/ui/button';
-import { useRouter } from 'next/navigation';
+import { useRouter } from "@/lib/navigation";
 import { useMemo, useState, useEffect } from 'react';
 import { EditorForm } from '@/components/resume/editor/EditorForm';
 import { ResumeData, ResumeSettings, ResumeTemplate } from '@/types/resume';
@@ -17,7 +17,7 @@ import { ResumeData, ResumeSettings, ResumeTemplate } from '@/types/resume';
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import SettingsPanel, { DEFAULT_SETTINGS } from '@/components/resume/SettingsPanel';
 import debounce from 'lodash/debounce';
-import dynamic from 'next/dynamic';
+import dynamic from "@/components/ClientLazy";
 import { Clipboard, Message2, Settings } from '@duo-icons/react';
 import { FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';

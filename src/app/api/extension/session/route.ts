@@ -1,4 +1,3 @@
-import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../../../../../convex/_generated/api";
@@ -6,7 +5,7 @@ import { Id } from "../../../../../convex/_generated/dataModel";
 
 const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
 
-function getCorsHeaders(req: NextRequest) {
+function getCorsHeaders(req: Request) {
   const origin = req.headers.get("origin") || "*";
   return {
     "Access-Control-Allow-Origin": origin,
@@ -16,14 +15,14 @@ function getCorsHeaders(req: NextRequest) {
   };
 }
 
-export async function OPTIONS(request: NextRequest) {
-  return new NextResponse(null, {
+export async function OPTIONS(request: Request) {
+  return new Response(null, {
     status: 204,
     headers: getCorsHeaders(request),
   });
 }
 
-export async function GET(request: NextRequest) {
+export async function GET(request: Request) {
   const corsHeaders = getCorsHeaders(request);
   try {
     let email: string | null = null;
@@ -40,7 +39,7 @@ export async function GET(request: NextRequest) {
     }
 
     // 2. Query param or Authorization header fallback
-    const searchParams = request.nextUrl.searchParams;
+    const searchParams = new URL(request.url).searchParams;
     if (!email) {
       email = searchParams.get("email");
     }
@@ -60,7 +59,7 @@ export async function GET(request: NextRequest) {
 
     // If still no user identifier, return unauthenticated status
     if (!email && !userId) {
-      return NextResponse.json(
+      return Response.json(
         {
           authenticated: false,
           message: "No active Resumely session found",
@@ -89,7 +88,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (!user) {
-      return NextResponse.json(
+      return Response.json(
         {
           authenticated: false,
           error: "User not found in Resumely database",
@@ -106,7 +105,7 @@ export async function GET(request: NextRequest) {
       convex.query(api.resumeVersions.getResumeVersionsByUser, { userId: typedUserId }),
     ]);
 
-    return NextResponse.json(
+    return Response.json(
       {
         authenticated: true,
         user: {
@@ -125,7 +124,7 @@ export async function GET(request: NextRequest) {
     );
   } catch (error: any) {
     console.error("Error in GET /api/extension/session:", error);
-    return NextResponse.json(
+    return Response.json(
       { authenticated: false, error: error.message || "Failed to check session" },
       { status: 500, headers: corsHeaders }
     );

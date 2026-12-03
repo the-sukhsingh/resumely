@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { signIn } from 'next-auth/react';
+import Link from "@/components/navigation/Link";
+import { signIn } from '@/lib/auth-client';
 import { createKey, listKeys, revokeKey } from './actions';
 import { Id } from '../../../convex/_generated/dataModel';
 import { useAuth } from '@/context/AuthContext';
@@ -83,7 +83,7 @@ export default function McpPage() {
     if (!user || creating) return;
     setCreating(true);
     try {
-      const result = await createKey(keyName.trim() || 'MCP Key');
+      const result = await createKey({ data: keyName.trim() || 'MCP Key' });
       setNewToken(result.token);
       setTokens(await listKeys());
       setKeyName('');
@@ -99,7 +99,7 @@ export default function McpPage() {
     if (!user) return;
     setRevokingId(tokenId);
     try {
-      await revokeKey(tokenId);
+      await revokeKey({ data: tokenId });
       setTokens(await listKeys());
       toast.success('API key revoked');
     } catch (err) {

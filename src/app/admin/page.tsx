@@ -8,7 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Loader2, MessageSquare, ShieldAlert, ArrowLeft, Calendar } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/navigation/Link";
 import { motion } from "motion/react";
 
 export default function AdminPage() {

@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState, useRef, useCallback } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import Link from "@/components/navigation/Link";
+import { useRouter } from "@/lib/navigation";
 import { motion } from 'motion/react';
 import { useMutation, useAction } from 'convex/react';
 import { api } from '../../../convex/_generated/api';

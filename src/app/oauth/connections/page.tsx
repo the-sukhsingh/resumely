@@ -1,27 +1,17 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { revalidatePath } from "next/cache";
-import { auth, signIn } from "@/auth";
-import { oauthStore } from "@/lib/oauth/store";
+import Link from '@/components/navigation/Link';
+import { useAuth } from '@/context/AuthContext';
+import { useRouter } from '@tanstack/react-router';
+import { signIn } from '@/lib/auth-client';
+import { disconnectApp, type getConnections } from '@/server/oauth';
 
-export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Connected apps", robots: { index: false, follow: false } };
-
-export default async function Connections() {
-  const session = await auth();
-  async function login() {
-    "use server";
-    await signIn("google", { redirectTo: "/oauth/connections" });
-  }
+export default function Connections({ connections }: { connections: Awaited<ReturnType<typeof getConnections>> }) {
+  const { session } = useAuth();
+  const router = useRouter();
+  async function login() { await signIn('google', { redirectTo: '/oauth/connections' }); }
   async function disconnect(form: FormData) {
-    "use server";
-    const current = await auth();
-    if (!current?.user?.email) throw new Error("Sign in to Resumely first");
-    await oauthStore("disconnect", { email: current.user.email, grantId: form.get("grantId") });
-    revalidatePath("/oauth/connections");
+    await disconnectApp({ data: String(form.get('grantId')) });
+    await router.invalidate();
   }
-  const result = session?.user?.email ? await oauthStore("connections", { email: session.user.email }) : null;
-  const connections = result && "connections" in result ? result.connections ?? [] : [];
   return <main className="mx-auto min-h-dvh max-w-xl px-6 py-28">
     <Link href="/" className="font-mono text-3xl font-medium tracking-tight" aria-label="Resumely home">re.</Link>
     <h1 className="mt-10 text-2xl font-semibold tracking-tight">Connected apps</h1>

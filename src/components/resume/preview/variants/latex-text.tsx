@@ -170,7 +170,7 @@ export function parseLatex(input: string): LatexToken[] {
     }
 
     // Regular text up to the next special character: $, \, $$
-    const nextSpecial = remaining.search(/[\$\\]/);
+    const nextSpecial = remaining.search(/[$\\]/);
     if (nextSpecial === -1) {
       tokens.push({ type: 'text', content: remaining });
       break;
