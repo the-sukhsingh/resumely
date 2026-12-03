@@ -1,0 +1,42 @@
+{
+  "version": "0.2.1",
+  "packageValidation": "passed",
+  "toolAnnotationCount": 25,
+  "positiveCases": 5,
+  "negativeCases": 3,
+  "countryRestrictions": "none (user requested all supported countries)",
+  "blockers": [
+    "Reviewer account and sample-data setup",
+    "Eight host-level review cases not run",
+    "Actual demo recording and accessible URL",
+    "Developer identity/domain verification and portal checks",
+    "Owner legal/policy attestations"
+  ],
+  "verifiedPublicURLs": [
+    "https://resumely.tech",
+    "https://resumely.tech/support",
+    "https://resumely.tech/privacy",
+    "https://resumely.tech/terms"
+  ],
+  "automatedSecurityTests": {
+    "passed": 18,
+    "failed": 0
+  },
+  "websiteBuild": "passed",
+  "liveKeyManagementExposure": "All three legacy key-management functions verified not publicly callable",
+  "portalAccess": "Sign-in required at platform.openai.com/login?next=%2Fplugins",
+  "reviewCaseExecution": "Not run: requires a dedicated reviewer account and authenticated host connection",
+  "demoRecording": "Not recorded: authentication dependency; walkthrough prepared",
+  "ownerPolicyConfirmations": [
+    "Confirm existing enterprise zero-retention AI agreements",
+    "Confirm stated deletion process including backups"
+  ],
+  "websiteDeployment": "https://resumely.tech",
+  "domainChallengeRoute": "Live; no token configured; awaiting exact portal challenge",
+  "liveOAuthSmoke": "passed after security deployment",
+  "submissionState": "Not uploaded or submitted; portal requires login, reviewer access and actual recording remain incomplete",
+  "domainChallengeRouteCheck": {
+    "status": 404,
+    "contentType": "text/plain; charset=utf-8"
+  }
+}

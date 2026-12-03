@@ -1,0 +1,40 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "author": {
+    "email": "sukhaji65@gmail.com",
+    "name": "Sukhjeet Singh"
+  },
+  "description": "Manage Resumely job applications, resumes, tailoring, PDF exports, and job search insights through its complete MCP server.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "capabilities": [],
+        "category": "Productivity",
+        "composerIcon": "./assets/icon.png",
+        "composerIconDark": "./assets/icon-dark.png",
+        "defaultPrompt": [
+          "Review my job search pipeline and upcoming deadlines.",
+          "Help me tailor my resume for a tracked job.",
+          "Prepare me for an interview using my job application and resume."
+        ],
+        "developerName": "Sukhjeet Singh",
+        "displayName": "Resumely",
+        "logo": "./assets/icon.png",
+        "logoDark": "./assets/icon-dark.png",
+        "longDescription": "Connect your Resumely account to manage job applications, track stages and deadlines, edit master and tailored resumes, manage projects, certifications and achievements, export resume PDFs, and tailor resumes to tracked jobs. Connects directly to Resumely's MCP server and exposes its complete tool set. Includes workflows for saving a job from a URL, reviewing your application pipeline, and preparing for interviews. Connect securely by signing in to Resumely and approving access.",
+        "shortDescription": "Manage jobs and resumes",
+        "websiteURL": "https://resumely.tech"
+      }
+    }
+  },
+  "homepage": "https://resumely.tech",
+  "keywords": [
+    "resumes",
+    "jobs",
+    "applications",
+    "career",
+    "mcp"
+  ],
+  "name": "resumely",
+  "version": "0.2.0"
+}

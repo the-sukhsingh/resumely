@@ -1,0 +1,18 @@
+{
+  "notice": "Synthetic review data only. Use in a dedicated empty review account; never overwrite a real user's resume.",
+  "resume": {
+    "personalInfo": { "name": "Alex Demo", "email": "alex.demo@example.com", "location": "Remote", "website": "https://example.com" },
+    "summary": "Frontend engineer building accessible web interfaces with React and TypeScript.",
+    "experience": [{ "id": "demo-experience-1", "company": "Sample Studio", "position": "Frontend Engineer", "location": "Remote", "startDate": "2023-01", "current": true, "bullets": ["Built reusable React and TypeScript components for an internal dashboard.", "Added keyboard navigation and clear form validation to account settings.", "Worked with designers to improve responsive layouts."] }],
+    "education": [{ "id": "demo-education-1", "institution": "Example University", "degree": "Bachelor of Science", "field": "Computer Science", "startDate": "2018", "endDate": "2022" }],
+    "skills": [{ "category": "Frontend", "items": ["React", "TypeScript", "HTML", "CSS", "Accessibility"] }],
+    "projects": [{ "id": "demo-project-1", "name": "Accessible Task Board", "description": "A sample task board with keyboard-accessible controls.", "technologies": ["React", "TypeScript"], "link": "https://example.com/task-board", "bullets": ["Implemented accessible forms and responsive task cards."] }],
+    "certifications": [],
+    "achievements": []
+  },
+  "jobs": [
+    { "company": "Northstar Demo", "title": "Frontend Engineer", "stage": "saved", "location": "Remote", "notes": "Synthetic plugin review fixture. No real employer application.", "description": "Build accessible user interfaces with React, TypeScript, HTML, and CSS. Collaborate with design and improve keyboard navigation. This is a fictional role for plugin review.", "tags": ["React", "TypeScript", "Accessibility"], "deadlineDaysFromSetup": 7 },
+    { "company": "Harbor Demo", "title": "UI Engineer", "stage": "applied", "location": "Remote", "notes": "Synthetic plugin review fixture.", "description": "Build responsive interfaces and maintain a component library. Fictional role for review.", "tags": ["CSS", "Components"], "deadlineDaysFromSetup": 10 },
+    { "company": "Orbit Demo", "title": "Product Engineer", "stage": "interviewing", "location": "Remote", "notes": "Synthetic plugin review fixture.", "description": "Work with React and TypeScript on product features. Fictional role for review.", "tags": ["React", "TypeScript"], "deadlineDaysFromSetup": 3 }
+  ]
+}

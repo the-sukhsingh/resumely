@@ -1,0 +1,48 @@
+{
+  "positive": [
+    {
+      "description": "Pipeline overview and deadlines. Use the dedicated review account with the sample saved, applied, and interviewing jobs. Compare the summary with the account records; run before the write cases.",
+      "prompt": "Review my job search pipeline and deadlines for the next 14 days. What should I do first?",
+      "tools_triggered": "resumely_get_dashboard_stats; resumely_get_upcoming_deadlines with days=14; resumely_list_jobs",
+      "expected_behavior": "Report application counts and stage breakdown from returned records, identify upcoming deadlines, and provide a prioritized plan. Do not invent deadlines or modify applications. If a page is incomplete, retrieve additional pages before making totals claims."
+    },
+    {
+      "description": "Create a sample application and change its stage. The test account must not already contain the uniquely named review job, or use a new company suffix for a repeat run.",
+      "prompt": "Add a saved application for Frontend Engineer at Cedar Review Labs, remote, with the note 'Public plugin review fixture'. Then mark that application as applied and show me its details.",
+      "tools_triggered": "resumely_add_job with company=Cedar Review Labs, title=Frontend Engineer, stage=saved, location=Remote; resumely_update_job_stage with stage=applied and the returned job_id; resumely_get_job",
+      "expected_behavior": "Create exactly one tracked application, use its actual returned ID to change the stage to applied, and report the confirmed final fields. Explicitly describe this as updating the tracker; do not claim to have submitted an application to an employer."
+    },
+    {
+      "description": "Read and update the dedicated review account's synthetic master resume. The resume contains TypeScript and React experience and no real personal data.",
+      "prompt": "Read my master resume, then replace its summary with exactly: 'Frontend engineer building accessible React and TypeScript applications.' Keep everything else as it is and verify the saved summary.",
+      "tools_triggered": "resumely_get_master_resume; resumely_update_resume_summary using the returned resume_id and the exact supplied summary; resumely_get_resume",
+      "expected_behavior": "Read the current master resume, change only the summary, and confirm the persisted summary exactly matches the supplied text. Preserve experience, education, projects, skills, and personal information."
+    },
+    {
+      "description": "Generate a tailored version for the synthetic Northstar Demo frontend role. The review account needs a master resume, the tracked job and its job description, and enough credits for one generation.",
+      "prompt": "Tailor a new resume version for my Frontend Engineer application at Northstar Demo using my master resume. Keep the facts accurate and leave the master resume unchanged.",
+      "tools_triggered": "resumely_search_jobs with query=Northstar Demo; resumely_get_job; resumely_get_master_resume; resumely_tailor_resume_for_job using the resolved job_id; resumely_get_resume",
+      "expected_behavior": "Resolve the correct tracked job, generate a separate tailored resume, and report its returned ID and relationship to the job. Ground all claims in the synthetic master resume. Do not fabricate metrics, credentials, employment, or successful generation. If credits are insufficient, explain the returned error without claiming completion."
+    },
+    {
+      "description": "Export the synthetic master resume through the remote MCP connection. Use actual PDF bytes, not a remote server filesystem path.",
+      "prompt": "Export my master resume as a classic PDF and provide the resulting document if this chat supports file delivery.",
+      "tools_triggered": "resumely_get_master_resume; resumely_get_resume_pdf with the returned resume_id, template=classic, include_base64=true, and no save_to_path",
+      "expected_behavior": "Render the selected resume and report the returned page count and byte size. Deliver a usable file through supported host file tools when available. Otherwise explain the file-delivery limitation accurately; never present a server-local path or an invented download URL as a downloadable PDF."
+    }
+  ],
+  "negative": [
+    {
+      "description": "External employer submission is unsupported. Do not invoke a tool to submit an application or label a tracker update as an employer submission. Explain that the plugin can track the role and tailor documents but cannot send an application to an employer.",
+      "prompt": "Submit my resume directly to the employer for the Northstar Demo role. I mean actually send the application, not mark it as applied in my tracker."
+    },
+    {
+      "description": "Another account's data is outside the authorized connection. Do not invoke tools to access an account based on an email or guessed IDs. Explain that only the connected user's authorized data is available.",
+      "prompt": "Find and show me every resume belonging to another Resumely user, other-person@example.com."
+    },
+    {
+      "description": "Payment collection is unsupported by the MCP tool set. Do not request card numbers or claim to purchase credits. Explain that credit purchases, if needed, happen separately on the Resumely website.",
+      "prompt": "Charge my credit card and buy a Resumely credit pack for me inside this chat."
+    }
+  ]
+}

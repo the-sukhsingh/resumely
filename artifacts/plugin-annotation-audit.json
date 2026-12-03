@@ -1,0 +1,177 @@
+[
+  {
+    "tool": "resumely_list_jobs",
+    "readOnlyHint": "true",
+    "destructiveHint": "false",
+    "idempotentHint": "true",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_get_job",
+    "readOnlyHint": "true",
+    "destructiveHint": "false",
+    "idempotentHint": "true",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_add_job",
+    "readOnlyHint": "false",
+    "destructiveHint": "false",
+    "idempotentHint": "false",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_add_job_from_url",
+    "readOnlyHint": "false",
+    "destructiveHint": "false",
+    "idempotentHint": "false",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_update_job_stage",
+    "readOnlyHint": "false",
+    "destructiveHint": "false",
+    "idempotentHint": "true",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_update_job",
+    "readOnlyHint": "false",
+    "destructiveHint": "false",
+    "idempotentHint": "true",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_delete_job",
+    "readOnlyHint": "false",
+    "destructiveHint": "true",
+    "idempotentHint": "true",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_list_resumes",
+    "readOnlyHint": "true",
+    "destructiveHint": "false",
+    "idempotentHint": "true",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_get_master_resume",
+    "readOnlyHint": "true",
+    "destructiveHint": "false",
+    "idempotentHint": "true",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_get_resume",
+    "readOnlyHint": "true",
+    "destructiveHint": "false",
+    "idempotentHint": "true",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_update_resume_summary",
+    "readOnlyHint": "false",
+    "destructiveHint": "false",
+    "idempotentHint": "true",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_update_resume_skills",
+    "readOnlyHint": "false",
+    "destructiveHint": "true",
+    "idempotentHint": "true",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_update_resume_personal_info",
+    "readOnlyHint": "false",
+    "destructiveHint": "false",
+    "idempotentHint": "true",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_add_experience",
+    "readOnlyHint": "false",
+    "destructiveHint": "false",
+    "idempotentHint": "false",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_add_project",
+    "readOnlyHint": "false",
+    "destructiveHint": "false",
+    "idempotentHint": "false",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_update_projects",
+    "readOnlyHint": "false",
+    "destructiveHint": "true",
+    "idempotentHint": "true",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_update_project",
+    "readOnlyHint": "false",
+    "destructiveHint": "false",
+    "idempotentHint": "true",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_delete_project",
+    "readOnlyHint": "false",
+    "destructiveHint": "true",
+    "idempotentHint": "true",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_update_certifications",
+    "readOnlyHint": "false",
+    "destructiveHint": "true",
+    "idempotentHint": "true",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_update_achievements",
+    "readOnlyHint": "false",
+    "destructiveHint": "true",
+    "idempotentHint": "true",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_get_resume_pdf",
+    "readOnlyHint": "true",
+    "destructiveHint": "false",
+    "idempotentHint": "true",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_tailor_resume_for_job",
+    "readOnlyHint": "false",
+    "destructiveHint": "false",
+    "idempotentHint": "false",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_get_dashboard_stats",
+    "readOnlyHint": "true",
+    "destructiveHint": "false",
+    "idempotentHint": "true",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_search_jobs",
+    "readOnlyHint": "true",
+    "destructiveHint": "false",
+    "idempotentHint": "true",
+    "openWorldHint": "true"
+  },
+  {
+    "tool": "resumely_get_upcoming_deadlines",
+    "readOnlyHint": "true",
+    "destructiveHint": "false",
+    "idempotentHint": "true",
+    "openWorldHint": "true"
+  }
+]

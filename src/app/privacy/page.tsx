@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowLeft, ShieldCheck, Lock, EyeOff, FileText, Mail } from "lucide-react";
+import { ArrowLeft, Lock, EyeOff, FileText, Mail } from "lucide-react";
 import Footer from "@/components/homepage/Footer";
 
 export const metadata: Metadata = {
@@ -28,7 +28,7 @@ export default function PrivacyPage() {
             Privacy & Security Terms
           </h1>
           <p className="mt-3 text-[13px] text-neutral-500 dark:text-neutral-400 font-mono">
-            Updated 20 October 2026 · Effective immediately
+            Updated 2 December 2026 · Effective immediately
           </p>
           <p className="mt-6 text-base text-neutral-600 dark:text-neutral-400 font-normal leading-relaxed">
             Your career history, accomplishments, and applications are your intellectual property. At Resumely, we believe career software must maintain absolute confidentiality, zero hidden tracking, and zero AI training on your documents.
@@ -63,6 +63,14 @@ export default function PrivacyPage() {
         {/* Detailed Policy Prose */}
         <div className="space-y-12 text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
           
+          <section id="connected-apps" className="space-y-3">
+            <h2 className="text-xl font-medium tracking-tight text-neutral-900 dark:text-neutral-100">Connected AI Clients and the Resumely Plugin</h2>
+            <p>When you connect Resumely to ChatGPT, Codex, or another compatible AI client, you sign in to Resumely and approve access before the client can use your account. The current connection permission covers reading and editing resumes, managing job applications, exporting PDFs, and generating tailored resumes using your available credits.</p>
+            <p>At your direction, tool results are sent to the connected client. Depending on the tool, these results can include resume contact information, work and education history, projects, skills, job descriptions, application notes, and generated documents. The connected client processes the information it receives under its own privacy policy and your settings with that provider.</p>
+            <p>Resumely stores hashes of OAuth authorization codes and tokens rather than their plaintext values, together with the approved client, linked account, expiry, and revocation status. Authorization codes expire after five minutes, access tokens after one hour, and connections after 30 days. An hourly cleanup removes expired OAuth credentials.</p>
+            <p>You can stop future access in <Link href="/oauth/connections" className="underline underline-offset-4">connected apps</Link>. Revoking a connection does not remove information already sent to an AI client; manage that information through the client’s own controls. For help, contact <Link href="/support" className="underline underline-offset-4">Resumely support</Link>.</p>
+          </section>
+
           <section className="space-y-3">
             <h2 className="text-xl font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
               1. Information We Collect

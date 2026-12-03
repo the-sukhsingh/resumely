@@ -176,9 +176,9 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <a href="mailto:sukhaji65@gmail.com" className="hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors">
+                <Link href="/support" className="hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors">
                   Contact Support
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

@@ -1,0 +1,4 @@
+{
+  "origin": "https://resumely.tech",
+  "authorizationUrl": "https://resumely.tech/oauth/authorize?client_id=rsm_client_8b8SWRDF5m_0kcEs1ZLMrX46hDQxYS4B56SaQNGVNnw&redirect_uri=https%3A%2F%2Fchatgpt.com%2Fconnector_platform_oauth_redirect&response_type=code&resource=https%3A%2F%2Fresumely.tech%2Fapi%2Fmcp&scope=resumely&code_challenge=zXgJuXqjd1bXjpxEcvSX6Kl2r-CsJzgtOQjFTDO5dHs&code_challenge_method=S256&state=e862e38e46d6330779283ae93ff287a6"
+}

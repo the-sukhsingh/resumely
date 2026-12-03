@@ -19,6 +19,7 @@ const PUBLIC_ALLOW = [
   "/privacy",
   "/terms",
   "/security",
+  "/support",
   "/llms.txt",
 ];
 

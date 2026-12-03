@@ -1,0 +1,7 @@
+artifacts/
+tests/
+plugins/
+submission/
+.env*
+.agents/
+.codex/

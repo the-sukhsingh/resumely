@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "resumely": {
+      "type": "streamable-http",
+      "url": "https://resumely.tech/api/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "dcr"
+            },
+            "authorizationUrl": "https://resumely.tech/oauth/authorize",
+            "tokenUrl": "https://resumely.tech/oauth/token",
+            "registrationUrl": "https://resumely.tech/oauth/register",
+            "resource": "https://resumely.tech/api/mcp",
+            "baseScopes": [
+              "resumely"
+            ],
+            "defaultScopes": [
+              "resumely"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
