@@ -61,7 +61,7 @@ export interface ResumeDetail extends ResumeSummary {
   achievements?: Array<{ id: string; title: string; description: string }>;
 }
 
-export function registerResumeTools(server: McpServer, api: ResumelyApiClient): void {
+export function registerResumeTools(server: McpServer, api: ResumelyApiClient, options: { allowLocalFileWrites?: boolean } = {}): void {
   // ── resumely_list_resumes ─────────────────────────────────────────────────
   server.registerTool(
     "resumely_list_resumes",
@@ -307,7 +307,7 @@ Supports pagination via limit and offset. Use resumely_get_resume with an ID to 
       }),
       annotations: {
         readOnlyHint: false,
-        destructiveHint: false,
+        destructiveHint: true,
         idempotentHint: true,
         openWorldHint: true,
       },
@@ -503,7 +503,7 @@ Supports pagination via limit and offset. Use resumely_get_resume with an ID to 
       }),
       annotations: {
         readOnlyHint: false,
-        destructiveHint: false,
+        destructiveHint: true,
         idempotentHint: true,
         openWorldHint: true,
       },
@@ -705,7 +705,7 @@ Supports pagination via limit and offset. Use resumely_get_resume with an ID to 
       }),
       annotations: {
         readOnlyHint: false,
-        destructiveHint: false,
+        destructiveHint: true,
         idempotentHint: true,
         openWorldHint: true,
       },
@@ -756,7 +756,7 @@ Supports pagination via limit and offset. Use resumely_get_resume with an ID to 
       }),
       annotations: {
         readOnlyHint: false,
-        destructiveHint: false,
+        destructiveHint: true,
         idempotentHint: true,
         openWorldHint: true,
       },
@@ -790,7 +790,7 @@ Supports pagination via limit and offset. Use resumely_get_resume with an ID to 
     {
       title: "Get Resume PDF",
       description:
-        "Render a resume version to a PDF buffer, returning page count, byte size, template used, and optionally saving to disk or returning base64.",
+        "Render a resume version to PDF, returning page count, byte size, template used, and optionally base64. Saving a path is supported only by the local stdio server; remote connections must omit save_to_path.",
       inputSchema: z.strictObject({
         resume_id: z.string().min(1).describe("Resume version ID"),
         template: z
@@ -815,6 +815,9 @@ Supports pagination via limit and offset. Use resumely_get_resume with an ID to 
       },
     },
     async ({ resume_id, template, save_to_path, include_base64 }, ctx) => {
+      if (save_to_path && !options.allowLocalFileWrites) {
+        return { isError: true, content: [{ type: "text", text: "Remote PDF export cannot write server files. Omit save_to_path and use include_base64=true." }] };
+      }
       const { resume } = await api.get<{ resume: ResumeDetail }>(
         `/mcp/resumes/get?id=${encodeURIComponent(resume_id)}`,
         ctx.mcpReq.signal

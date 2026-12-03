@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { signIn } from 'next-auth/react';
-import { useQuery, useMutation } from 'convex/react';
-import { api } from '../../../convex/_generated/api';
+import { createKey, listKeys, revokeKey } from './actions';
 import { Id } from '../../../convex/_generated/dataModel';
 import { useAuth } from '@/context/AuthContext';
 import { PaymentStatusDialog } from '@/components/resume/PaymentStatusDialog';
@@ -19,7 +19,6 @@ import {
   Copy,
   Loader2,
   Plus,
-  Sparkles,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -34,12 +33,14 @@ export default function McpPage() {
   const [copiedType, setCopiedType] = useState<'key' | 'snippet' | 'url' | null>(null);
   const [revokingId, setRevokingId] = useState<string | null>(null);
 
-  const tokens = useQuery(
-    api.mcpTokens.listTokens,
-    user ? { userId: user._id } : 'skip'
-  );
-  const createToken = useMutation(api.mcpTokens.createToken);
-  const revokeToken = useMutation(api.mcpTokens.revokeToken);
+  const [tokens, setTokens] = useState<Awaited<ReturnType<typeof listKeys>>>();
+  const signedInUserId = user?._id;
+  useEffect(() => {
+    if (!signedInUserId) return;
+    let active = true;
+    listKeys().then(keys => { if (active) setTokens(keys); }).catch(() => { if (active) toast.error('Could not load API keys. Please sign in again.'); });
+    return () => { active = false; };
+  }, [signedInUserId]);
 
   if (!user && !isLoading) {
     return (
@@ -82,11 +83,9 @@ export default function McpPage() {
     if (!user || creating) return;
     setCreating(true);
     try {
-      const result = await createToken({
-        userId: user._id,
-        name: keyName.trim() || 'MCP Key',
-      });
+      const result = await createKey(keyName.trim() || 'MCP Key');
       setNewToken(result.token);
+      setTokens(await listKeys());
       setKeyName('');
       toast.success('API key created. Copy it now — it will only be shown once.');
     } catch (err) {
@@ -100,7 +99,8 @@ export default function McpPage() {
     if (!user) return;
     setRevokingId(tokenId);
     try {
-      await revokeToken({ userId: user._id, tokenId });
+      await revokeKey(tokenId);
+      setTokens(await listKeys());
       toast.success('API key revoked');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to revoke API key');
@@ -155,6 +155,7 @@ export default function McpPage() {
 
   return (
     <div className="min-h-screen w-full bg-background text-foreground antialiased selection:bg-neutral-200 dark:selection:bg-neutral-800">
+      <div className="relative z-10 mx-auto max-w-5xl px-6 pt-20 text-right text-sm"><Link href="/oauth/connections" className="underline underline-offset-4">Manage connected apps</Link></div>
       <PaymentStatusDialog />
 
       {/* Subtle ambient background */}

@@ -24,7 +24,7 @@ if (!API_KEY || !API_KEY.startsWith("rsm_live_")) {
 const api = new ResumelyApiClient(API_KEY, API_URL);
 
 export function createServer() {
-  return createResumelyServer(api);
+  return createResumelyServer(api, { allowLocalFileWrites: true });
 }
 
 async function main() {
