@@ -33,7 +33,10 @@ try {
       await page.waitForTimeout(100);
       await page.locator(`#${section}`).screenshot({ path: `artifacts/local-motion-${section}-${theme}.png` });
     }
-    assert.equal(await page.locator('#features svg.feature-art').count(), 9);
+    assert.equal(await page.locator('#features .original-feature-art').count(), 9);
+    for (const illustration of await page.locator('#features .original-feature-art').all()) {
+      assert.ok(await illustration.locator('svg').count() > 0, 'Original illustrations must retain their SVG icons');
+    }
     assert.equal(await page.locator('#workflow svg.workflow-art').count(), 3);
     assert.equal(await page.locator('#features img, #workflow img').count(), 0);
     const movingVector = page.locator('#features .art-drift').first();
@@ -94,9 +97,9 @@ try {
   await noJs.goto(baseUrl);
   await noJs.locator('#faq summary').first().click();
   assert.equal(await noJs.locator('#faq details').first().getAttribute('open'), '');
-  assert.equal(await noJs.locator('#features svg.feature-art').count(), 9);
+  assert.equal(await noJs.locator('#features .original-feature-art').count(), 9);
   await noJs.locator('#features .feature-scene').first().scrollIntoViewIfNeeded();
-  assert.ok((await noJs.locator('#features svg.feature-art').first().boundingBox()).width > 0);
+  assert.ok((await noJs.locator('#features .original-feature-art').first().boundingBox()).width > 0);
   await noJs.close();
   console.log('Passed: live SVGs, shader/pixel motion, offscreen pause, manual pause, reduced motion, interruptible FAQ, keyboard, no-JS fallback and hydrated navigation.');
 } finally { await browser.close(); }

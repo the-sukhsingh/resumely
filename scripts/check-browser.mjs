@@ -47,7 +47,7 @@ try {
     // Audit every section even when content-visibility normally defers offscreen painting.
     await page.addStyleTag({ content: '.homepage-sections section, .homepage-sections > footer, .homepage-feature-card { content-visibility: visible !important; }' });
     assert.equal(await page.locator('#features img, #workflow img').count(), 0);
-    const previews = page.locator('#features svg.feature-art, #workflow svg.workflow-art');
+    const previews = page.locator('#features .feature-art, #workflow svg.workflow-art');
     assert.equal(await previews.count(), 12);
     for (let index=0; index<await previews.count(); index++) {
       await previews.nth(index).locator('..').scrollIntoViewIfNeeded();

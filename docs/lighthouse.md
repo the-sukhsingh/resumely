@@ -1,8 +1,14 @@
 # Lighthouse verification
 
 Measured December 4, 2026, on the anonymous **local production homepage**, using
-Lighthouse 13.7.0, Chrome 158, and Node.js 24, with live SVG illustrations and visible
+Lighthouse 13.7.0, Chrome 158, and Node.js 24, with live vector illustrations and visible
 landing-page animations enabled. These results do not claim a deployment.
+
+The four-run baseline below was recorded at `a4834bb`, before restoring the original
+feature compositions. The restoration passed build, TypeScript, lint, browser,
+accessibility, and motion checks. Its local mobile spot check scored 93 performance,
+100 accessibility, and 100 best practices; report:
+[original artwork](../artifacts/lighthouse/original-art-mobile-1.report.html).
 
 ## Performance
 
@@ -26,7 +32,7 @@ Reports: [mobile 1](../artifacts/lighthouse/motion-final-mobile-1.report.html),
 All four Lighthouse runs scored **100**. Full-page axe checks found no violations in
 the checked WCAG rules in light or dark mode, with deferred rendering disabled.
 Browser checks cover the skip link, keyboard navigation, hero actions, theme switching,
-headline control, all 12 inline SVG scenes, and widths of 320, 768, and 1440px. Motion
+headline control, all 12 live illustration scenes, and widths of 320, 768, and 1440px. Motion
 checks cover actual shader/SVG/pixel movement, pause controls, offscreen pausing,
 reduced motion, rapid FAQ reversals, no-JavaScript rendering, and hydrated navigation.
 A manual screen-reader walkthrough was not performed.
@@ -87,7 +93,8 @@ TanStack Start's normal hydration and routing. Returning home through the runnin
 also keeps normal hydration. Authentication actions are shared between both paths.
 Account changes in another tab reload the anonymous page with a verified session.
 
-Feature previews now render as live inline SVG, with no raster preview requests. Workflow
+Feature previews render the original HTML layouts with duotone SVG icons and vector
+connectors, with no raster preview requests. Workflow
 illustrations use the original isometric vector paths. Fixed viewboxes preserve their
 space; headings and descriptions remain selectable HTML. CSS transform/opacity animations
 bring the shader, vector scenes, and pricing pixels to life. Section-boundary observers

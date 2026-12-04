@@ -37,36 +37,8 @@
   max-width: 330px;
   height: auto;
   overflow: visible;
-  --art-paper: #fff;
-  --art-line: #dededb;
-  --art-rule: #e0e0dd;
-  --art-text: #30302e;
-  --art-muted: #73736e;
-  --art-accent: #a2482c;
-  --art-tint: #f9ede6;
-  --art-track: #efefed;
 }
-.dark .feature-art {
-  --art-paper: #20201e;
-  --art-line: #3d3d39;
-  --art-rule: #484842;
-  --art-text: #e8e8e2;
-  --art-muted: #a7a7a0;
-  --art-accent: #ed987b;
-  --art-tint: #392720;
-  --art-track: #343430;
-}
-.art-paper { fill: var(--art-paper); }
-.art-shadow { fill: #000; opacity: .035; }
-.art-outline { stroke: var(--art-line); stroke-width: 1; }
-.art-rule { stroke: var(--art-rule); }
-.art-text { fill: var(--art-text); }
-.art-muted { fill: var(--art-muted); }
-.art-accent-text, .art-accent-fill { fill: var(--art-accent); }
-.art-accent-stroke { stroke: var(--art-accent); }
-.art-tint { fill: var(--art-tint); }
-.art-track, .art-dot { fill: var(--art-track); }
-.art-dot { fill: var(--art-muted); }
+.original-feature-art { display: flex; align-items: center; justify-content: center; height: 175px; }
 .feature-scene[data-motion-started] .art-drift { animation: illustration-drift 6s var(--ease-in-out) infinite; }
 .workflow-art { display: block; width: 100%; max-width: 320px; height: auto; overflow: visible; }
 .workflow-paper { fill: #fff; stroke: #969690; }
@@ -78,15 +50,11 @@
 .dark .workflow-accent { stroke: #60a5fa; }
 .dark .workflow-bead { fill: #60a5fa; }
 .feature-scene[data-motion-started] .art-needle { animation: needle-calibrate 7s var(--ease-in-out) infinite; }
-.art-progress { transform-box: fill-box; transform-origin: left; }
-.feature-scene[data-motion-started] .art-progress { animation: illustration-progress 5s var(--ease-in-out) infinite; }
 .feature-scene[data-motion-started] .art-pulse { animation: illustration-pulse 4s ease infinite; }
-.feature-scene[data-motion-started] .art-caret { animation: illustration-pulse 1.6s steps(2, jump-none) infinite; }
-.feature-scene[data-motion-started] :is(.art-drift, .art-progress, .art-pulse, .art-caret, .art-needle) { animation-play-state: paused; }
-.feature-scene[data-in-view] :is(.art-drift, .art-progress, .art-pulse, .art-caret, .art-needle) { animation-play-state: running; }
+.feature-scene[data-motion-started] :is(.art-drift, .art-pulse, .art-needle) { animation-play-state: paused; }
+.feature-scene[data-in-view] :is(.art-drift, .art-pulse, .art-needle) { animation-play-state: running; }
 @keyframes needle-calibrate { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
 @keyframes illustration-drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-@keyframes illustration-progress { 0%, 100% { transform: scaleX(.72); opacity: .65; } 50% { transform: scaleX(1); opacity: 1; } }
 @keyframes illustration-pulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 
 .pricing-pixel { opacity: .16; }
