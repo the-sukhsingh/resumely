@@ -73,6 +73,11 @@ export default function Hero() {
               )}
             </div>
 
+            <button type="button" data-motion-toggle aria-pressed="false" className="mt-5 inline-flex min-h-8 items-center gap-1.5 rounded-full px-2 text-xs text-neutral-600 dark:text-neutral-400 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default">
+              <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M3 2h2v8H3zm4 0h2v8H7z" /></svg>
+              <span data-motion-label>Pause animations</span>
+            </button>
+
           </div>
         </section>
       </div>

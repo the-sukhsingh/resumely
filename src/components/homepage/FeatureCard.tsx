@@ -34,7 +34,7 @@ export default function FeatureCard({
       className={cn(
         "homepage-feature-card group relative flex flex-col justify-between p-4 sm:p-7 rounded-[28px]",
         "min-h-[320px] sm:min-h-[340px]",
-        "transition-[background-color,border-color,transform] duration-150 ease-out select-none overflow-hidden",
+        "transition-[background-color,border-color,transform] duration-150 ease-out overflow-hidden",
         "hover:bg-[color-mix(in_oklab,oklch(var(--oklch-zinc-900))_6%,transparent)]",
         className
       )}

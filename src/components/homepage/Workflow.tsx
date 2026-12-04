@@ -35,7 +35,7 @@ export default function Workflow() {
   return (
     <section
       id="workflow"
-      className="relative w-full text-neutral-900 dark:text-neutral-100 py-16 sm:py-20 md:py-24 transition-colors duration-200 select-none"
+      className="relative w-full text-neutral-900 dark:text-neutral-100 py-16 sm:py-20 md:py-24 transition-colors duration-200"
     >
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Subtle ambient lighting behind workflow section for the bluish tone */}

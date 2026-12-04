@@ -5,6 +5,7 @@ import Workflow from "@/components/homepage/Workflow";
 import Pricing from "@/components/homepage/Pricing";
 import Faq from "@/components/homepage/Faq";
 import Footer from "@/components/homepage/Footer";
+import LandingMotion from '@/components/homepage/LandingMotion';
 import { productFaqs } from '@/content/product-faqs';
 import { SITE_URL } from '@/lib/seo';
 
@@ -128,6 +129,7 @@ export default function HomePage() {
       id="main-content"
       className="min-h-screen text-foreground font-sans relative bg-background antialiased selection:bg-neutral-200 dark:selection:bg-neutral-800"
     >
+      <LandingMotion />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

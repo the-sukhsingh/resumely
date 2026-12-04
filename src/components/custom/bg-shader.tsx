@@ -13,6 +13,7 @@ export function BarsPreview({ decreaseFromLeft = false, className, numBars }: Ba
   return (
     <div
       aria-hidden="true"
+      data-motion-scene
       className={cn('hero-bars', !numBars && 'hero-bars-responsive', className)}
       style={{ '--bar-count': count, flexDirection: decreaseFromLeft ? 'row-reverse' : 'row' } as CSSProperties}
     >

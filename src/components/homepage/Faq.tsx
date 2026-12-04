@@ -53,13 +53,15 @@ export default function Faq() {
                     className="size-4"
                   >
                     <path d="M5 12h14" />
-                    <path d="M12 5v14" className="group-open:hidden" />
+                    <path d="M12 5v14" className="faq-plus-stem" />
                   </svg>
                 </span>
               </summary>
-              <p className="max-w-[62ch] pb-6 pr-1 text-sm leading-7 text-muted-foreground sm:pr-14 sm:text-[15px]">
-                {faq.answer}
-              </p>
+              <div className="faq-answer overflow-hidden">
+                <p className="max-w-[62ch] pb-6 pr-1 text-sm leading-7 text-muted-foreground sm:pr-14 sm:text-[15px]">
+                  {faq.answer}
+                </p>
+              </div>
             </details>
           ))}
         </div>

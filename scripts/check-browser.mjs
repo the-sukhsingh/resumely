@@ -4,6 +4,7 @@ import { mkdir } from 'node:fs/promises';
 await mkdir('artifacts', {recursive:true});
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
+const baseUrl = process.env.BROWSER_BASE_URL || 'http://127.0.0.1:3000';
 const browser = await chromium.launch({ ...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'}), headless:true });
 const results = [];
 try {
@@ -13,7 +14,7 @@ try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
-    await page.goto('http://127.0.0.1:3000', { waitUntil: 'networkidle' });
+    await page.goto(baseUrl, { waitUntil: 'networkidle' });
     await page.screenshot({ path: `artifacts/local-home-${theme}.png` });
     const startupScriptBytes = await page.evaluate(() => performance.getEntriesByType('resource').filter(entry => /\.js(?:$|\?)/.test(entry.name)).reduce((sum, entry) => sum + entry.transferSize, 0));
     assert.ok(startupScriptBytes < 12000, `Anonymous homepage loaded ${startupScriptBytes} JavaScript bytes`);
@@ -45,11 +46,13 @@ try {
     assert.equal(await page.locator('#faq details').first().getAttribute('open'), '');
     // Audit every section even when content-visibility normally defers offscreen painting.
     await page.addStyleTag({ content: '.homepage-sections section, .homepage-sections > footer, .homepage-feature-card { content-visibility: visible !important; }' });
-    const previews = page.locator('#features img:visible, #workflow img:visible');
+    assert.equal(await page.locator('#features img, #workflow img').count(), 0);
+    const previews = page.locator('#features svg.feature-art, #workflow svg.workflow-art');
     assert.equal(await previews.count(), 12);
     for (let index=0; index<await previews.count(); index++) {
-      await previews.nth(index).scrollIntoViewIfNeeded();
-      await previews.nth(index).evaluate(image => image.decode());
+      await previews.nth(index).locator('..').scrollIntoViewIfNeeded();
+      await page.waitForFunction(index => document.querySelectorAll('#features .feature-scene, #workflow .feature-scene')[index]?.hasAttribute('data-motion-started'), index);
+      assert.ok(await previews.nth(index).locator('path, rect').count() > 0);
     }
     await page.addScriptTag({ path: fileURLToPath(import.meta.resolve('axe-core/axe.min.js')) });
     const accessibility = await page.evaluate(async () => {
@@ -66,7 +69,7 @@ try {
   }
   const page = await browser.newPage();
   for (const route of ['/ats', '/mcp', '/resume-questions', '/privacy', '/support']) {
-    const response = await page.goto(`http://127.0.0.1:3000${route}`, { waitUntil: 'networkidle' });
+    const response = await page.goto(`${baseUrl}${route}`, { waitUntil: 'networkidle' });
     const navigation = page.getByRole('navigation');
     assert.equal(await navigation.getByRole('link', {name:'Resume answers', exact:true}).count(), 0);
     assert.equal(await navigation.getByRole('link', {name:'MCP', exact:true}).count(), 0);
@@ -75,21 +78,21 @@ try {
     assert.equal(response.status(), 200, route);
     assert.equal(await page.locator('h1').count(), 1, route);
   }
-  await page.goto('http://127.0.0.1:3000/', {waitUntil:'networkidle'});
+  await page.goto(`${baseUrl}/`, {waitUntil:'networkidle'});
   await page.locator('#hero').getByRole('link', {name:'Check your resume', exact:true}).click();
   await page.waitForURL('**/ats');
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].some(link => link.href.includes('/globals-')));
   await page.getByRole('navigation').getByRole('link', {name:'re.', exact:true}).click();
-  await page.waitForURL('http://127.0.0.1:3000/');
+  await page.waitForURL(`${baseUrl}/`);
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].some(link => link.href.includes('/globals-')));
   // A first click must run sign-in without the application runtime.
   let signInRequested = false;
   await page.route('**/api/auth/csrf', route => route.fulfill({status:503, body:'Unavailable'}));
   await page.route('**/api/auth/signin/google', route => {
     signInRequested = true;
-    return route.fulfill({json:{url:'http://127.0.0.1:3000/auth?browser-audit=1'}});
+    return route.fulfill({json:{url:`${baseUrl}/auth?browser-audit=1`}});
   });
-  await page.goto('http://127.0.0.1:3000/', {waitUntil:'networkidle'});
+  await page.goto(`${baseUrl}/`, {waitUntil:'networkidle'});
   const buildAction = page.locator('#hero').getByRole('button', {name:'Build your resume', exact:true});
   await buildAction.click();
   await page.getByRole('alert').filter({hasText:'Unable to start sign-in'}).waitFor();

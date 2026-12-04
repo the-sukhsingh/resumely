@@ -1,39 +1,41 @@
 # Lighthouse verification
 
 Measured December 4, 2026, on the anonymous **local production homepage**, using
-Lighthouse 13.7.0, Chrome 158, and Node.js 24. These results do not claim a deployment.
+Lighthouse 13.7.0, Chrome 158, and Node.js 24, with live SVG illustrations and visible
+landing-page animations enabled. These results do not claim a deployment.
 
 ## Performance
 
 | Run | Mobile | Desktop |
 | --- | ---: | ---: |
 | 1 | 99 | 100 |
-| 2 | 100 | — |
+| 2 | 97 | — |
 | 3 | 100 | — |
 
 Mobile uses the default simulated mobile network and 4x CPU slowdown. Across the three
-runs, LCP was 0.91–0.92 seconds, CLS was 0, and blocking time was 28–142 ms. Desktop used
-the standard desktop preset and recorded 0.26-second LCP, 0 CLS, and 6 ms blocking time.
+runs, LCP was 0.91–1.26 seconds, CLS was 0, and blocking time was 46–205 ms. Desktop used
+the standard desktop preset and recorded 0.26-second LCP, 0 CLS, and 35 ms blocking time.
 
-Reports: [mobile 1](../artifacts/lighthouse/final-mobile-1.report.html),
-[mobile 2](../artifacts/lighthouse/final-mobile-2.report.html),
-[mobile 3](../artifacts/lighthouse/final-mobile-3.report.html),
-[desktop](../artifacts/lighthouse/final-desktop-1.report.html).
+Reports: [mobile 1](../artifacts/lighthouse/motion-final-mobile-1.report.html),
+[mobile 2](../artifacts/lighthouse/motion-final-mobile-2.report.html),
+[mobile 3](../artifacts/lighthouse/motion-final-mobile-3.report.html),
+[desktop](../artifacts/lighthouse/motion-final-desktop-1.report.html).
 
 ## Accessibility
 
 All four Lighthouse runs scored **100**. Full-page axe checks found no violations in
 the checked WCAG rules in light or dark mode, with deferred rendering disabled.
-Browser checks cover the skip link, keyboard navigation, menu focus restoration, theme
-switching, headline control, FAQ, all preview images, and widths of 320, 768, and 1440px.
+Browser checks cover the skip link, keyboard navigation, hero actions, theme switching,
+headline control, all 12 inline SVG scenes, and widths of 320, 768, and 1440px. Motion
+checks cover actual shader/SVG/pixel movement, pause controls, offscreen pausing,
+reduced motion, rapid FAQ reversals, no-JavaScript rendering, and hydrated navigation.
 A manual screen-reader walkthrough was not performed.
 
 ## Best practices
 
-All four Lighthouse runs scored **100**. Production build, TypeScript, auth/profile
-regressions, all 18 OAuth tests, SEO checks for 120 answer pages and 12 topics, HTTP guards,
-compression, anonymous/authenticated rendering boundaries, and browser regressions passed.
-Lint completed with 0 errors and 62 warnings. Sign-in browser tests mock the authentication
+All four Lighthouse runs scored **100**. This UI change passed production build,
+TypeScript, targeted lint, browser regressions, and the landing-motion checks.
+Sign-in browser tests mock the authentication
 responses; real Google sign-in, editing, PDF export, checkout, and authenticated browser
 flows still need their own end-to-end verification.
 
@@ -74,8 +76,9 @@ only on explicit activation. The homepage loads a smaller stylesheet; other rout
 the complete app styles.
 
 An anonymous, direct homepage visit uses server-rendered HTML and a separate browser
-script for sign-in, theme switching, the headline, and scrolling. Its navigation menu
-uses the native Popover API and system fonts with no font download dependency. Its head
+script for sign-in, theme switching, the headline, scrolling, and landing-page motion.
+Its header keeps the logo and theme toggle; resume actions live in the hero. It uses
+system fonts with no font download dependency. Its head
 retains route metadata and CSS while excluding unused application script and font
 preloads. Its server route renders the same route tree without app hydration data.
 Requests carrying a session cookie fall through to the existing SSR handler. Signed-in
@@ -84,16 +87,27 @@ TanStack Start's normal hydration and routing. Returning home through the runnin
 also keeps normal hydration. Authentication actions are shared between both paths.
 Account changes in another tab reload the anonymous page with a verified session.
 
-Decorative feature previews are prerendered at 2x resolution in both themes and lazy
-loaded with explicit dimensions. Their headings and descriptions remain selectable HTML.
-The background grid uses a static painted layer instead of animated SVG cells. Text
-contrast was checked in both themes, including offscreen sections with deferred rendering
-disabled during the audit. Recreate previews after changing their source components:
+Feature previews now render as live inline SVG, with no raster preview requests. Workflow
+illustrations use the original isometric vector paths. Fixed viewboxes preserve their
+space; headings and descriptions remain selectable HTML. CSS transform/opacity animations
+bring the shader, vector scenes, and pricing pixels to life. Section-boundary observers
+defer painting vector canvases and creating their animations until first view, reserving
+their aspect ratios. Scene observers pause motion outside a small viewport buffer;
+document visibility pauses background tabs, and a hero control
+lets visitors pause ambient motion. Reduced-motion preferences suppress ambient movement.
+Both anonymous HTML and hydrated navigation share the same small motion controller.
+
+FAQ panels keep native details semantics and work without JavaScript. Pointer activation
+uses a 220ms opening / 180ms closing Web Animations transition with measured panel height;
+rapid toggles reverse from the current position. Keyboard activation and reduced-motion
+preferences change the panel immediately. There is no delayed content entrance or audit
+override. Verify the motion, fallback, interruption, and both rendering paths with:
 
 ```sh
 npm run build
-npm run render:previews
-npm run build
+# With the production server running (BROWSER_BASE_URL overrides the default port):
+node scripts/check-landing-motion.mjs
+node scripts/check-browser.mjs
 ```
 
 Latin webfonts use hashed Vite asset URLs, early preload hints, optional display, and

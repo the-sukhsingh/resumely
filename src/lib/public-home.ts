@@ -1,4 +1,8 @@
 import { signIn } from './auth-actions';
+import { setupLandingMotion } from './landing-motion';
+
+const landing = document.getElementById('main-content');
+if (landing) setupLandingMotion(landing);
 
 // Progressive enhancement for the signed-out, server-rendered marketing page.
 // Account changes reload it into the authenticated app with a verified session.

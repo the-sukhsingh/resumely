@@ -1,273 +1,41 @@
-"use client";
+import type { ReactNode } from 'react';
+import hairlineData from './hairlineData.json';
 
-import React, { useState } from "react";
-import { cn } from "@/lib/utils";
-import hairlineData from "./hairlineData.json";
+function Canvas({ children }: { children: ReactNode }) {
+  return <svg viewBox="0 0 300 230" width="320" height="240" className="workflow-art" aria-hidden="true" focusable="false" fill="none" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round">{children}</svg>;
+}
+function Rules({ paths }: { paths: string[] }) {
+  return <g className="workflow-rule" strokeWidth=".8">{paths.map((path, index) => <path key={index} d={path} />)}</g>;
+}
 
-/**
- * Hairline Isometric Figures
- * Built according to /hairline-create:
- * - 45-degree 2:1 isometric projection from @lucasmarkes/hairline
- * - Rounded solids with silhouette (sil), crease (cr), and highlight (hi)
- * - Rule 10 (quiet): Zero words or text inside the drawing; geometry carries identity
- * - Rule 04 (accent): The stroke is the only highlight (Sapphire blue #2563eb / #60a5fa)
- * - Rule 09 (radius): Round every corner, then draw less
- * - No pills, no gradient borders, no cards-in-cards
- */
-
-/* ==========================================================================
-   01 · INGEST: The Career Ledger (Card Deck & Tray)
-   ========================================================================== */
-export function HairlineLedger({ className }: { className?: string }) {
-  const [isHovered, setIsHovered] = useState(false);
+export function HairlineLedger() {
   const { tray, cards } = hairlineData.ledger;
-
-  return (
-    <div
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className={cn(
-        "relative w-full aspect-[4/3] max-w-[320px] mx-auto select-none transition-transform duration-300 ease-out group-hover:-translate-y-1",
-        isHovered && "-translate-y-1",
-        className
-      )}
-    >
-      <svg
-        viewBox="0 0 300 230"
-        className="w-full h-full block overflow-visible"
-        role="img"
-        aria-label="Hairline isometric illustration: career ledger cards in tray"
-      >
-        {/* Tray Body (Silhouette + Plate fill to occlude far background) */}
-        <path
-          d={tray.sil}
-          className="fill-white dark:fill-[#141413] stroke-neutral-400 dark:stroke-neutral-600"
-          strokeWidth="1.25"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        {/* Tray Inner Crease */}
-        <path
-          d={tray.crease}
-          className="fill-none stroke-neutral-200 dark:stroke-neutral-800"
-          strokeWidth="0.9"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        {/* The 4 Ledger Cards, back to front */}
-        {cards.map((c, i) => {
-          const isHi = c.isHi || (isHovered && i === 3);
-
-          return (
-            <g key={i}>
-              {/* Card Face & Plate */}
-              <path
-                d={c.outline}
-                className={cn(
-                  "fill-white dark:fill-[#181817] transition-all duration-200",
-                  isHi
-                    ? "stroke-blue-600 dark:stroke-blue-400 stroke-[1.4px]"
-                    : "stroke-neutral-400 dark:stroke-neutral-600 stroke-[1.1px]"
-                )}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-
-              {/* Internal hairline rule lines (punched records) */}
-              {c.rules.map((r, ri) => (
-                <path
-                  key={ri}
-                  d={r}
-                  className="fill-none stroke-neutral-300/80 dark:stroke-neutral-700/80"
-                  strokeWidth="0.8"
-                  strokeLinecap="round"
-                />
-              ))}
-            </g>
-          );
-        })}
-      </svg>
-    </div>
-  );
+  return <Canvas>
+    <path d={tray.sil} className="workflow-paper" /><path d={tray.crease} className="workflow-rule" />
+    {cards.map((card, index) => <g key={index} className={index === 3 ? 'art-drift' : undefined}>
+      <path d={card.outline} className={card.isHi ? 'workflow-paper workflow-accent' : 'workflow-paper'} />
+      <Rules paths={card.rules} />
+    </g>)}
+  </Canvas>;
 }
-
-/* ==========================================================================
-   02 · CALIBRATE: The Semantic Reticle (Rotary Dial & Caliper)
-   ========================================================================== */
-export function HairlineCalibrate({ className }: { className?: string }) {
-  const [isHovered, setIsHovered] = useState(false);
+export function HairlineCalibrate() {
   const { base, dial, ticks, needle, centerP } = hairlineData.calibrate;
-
-  return (
-    <div
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className={cn(
-        "relative w-full aspect-[4/3] max-w-[320px] mx-auto select-none transition-transform duration-300 ease-out group-hover:-translate-y-1",
-        isHovered && "-translate-y-1",
-        className
-      )}
-    >
-      <svg
-        viewBox="0 0 300 230"
-        className="w-full h-full block overflow-visible"
-        role="img"
-        aria-label="Hairline isometric illustration: calibration rotary dial"
-      >
-        {/* Base Stage Plinth */}
-        <path
-          d={base.sil}
-          className="fill-white dark:fill-[#141413] stroke-neutral-400 dark:stroke-neutral-600"
-          strokeWidth="1.25"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d={base.crease}
-          className="fill-none stroke-neutral-200 dark:stroke-neutral-800"
-          strokeWidth="0.9"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        {/* Rotary Dial Turntable */}
-        <path
-          d={dial.sil}
-          className="fill-white dark:fill-[#181817] stroke-neutral-400 dark:stroke-neutral-600"
-          strokeWidth="1.1"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d={dial.crease}
-          className="fill-none stroke-neutral-200 dark:stroke-neutral-800"
-          strokeWidth="0.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        {/* Radial Calibration Ticks */}
-        {ticks.map((t, i) => (
-          <path
-            key={i}
-            d={t}
-            className="fill-none stroke-neutral-300 dark:stroke-neutral-700"
-            strokeWidth="0.8"
-            strokeLinecap="round"
-          />
-        ))}
-
-        {/* The Blue Highlight Reticle / Needle (Rule 04) */}
-        <path
-          d={needle}
-          className="fill-none stroke-blue-600 dark:stroke-blue-400"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-
-        {/* Center Pivot Bead */}
-        <circle
-          cx={centerP[0]}
-          cy={centerP[1]}
-          r={3.2}
-          className="fill-blue-600 dark:fill-blue-400"
-        />
-      </svg>
-    </div>
-  );
+  return <Canvas>
+    <path d={base.sil} className="workflow-paper" /><path d={base.crease} className="workflow-rule" />
+    <path d={dial.sil} className="workflow-paper" /><path d={dial.crease} className="workflow-rule" />
+    <Rules paths={ticks} />
+    <path d={needle} className="workflow-accent art-needle" strokeWidth="1.6" style={{ transformOrigin: `${centerP[0]}px ${centerP[1]}px` }} />
+    <circle cx={centerP[0]} cy={centerP[1]} r="3.2" className="workflow-bead art-pulse" />
+  </Canvas>;
 }
-
-/* ==========================================================================
-   03 · COMPILE: The Vector Sheet & Slotted Dock
-   ========================================================================== */
-export function HairlineCompile({ className }: { className?: string }) {
-  const [isHovered, setIsHovered] = useState(false);
+export function HairlineCompile() {
   const { dock, slot, sheet, fold, lines, beadP } = hairlineData.compile;
-
-  return (
-    <div
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className={cn(
-        "relative w-full aspect-[4/3] max-w-[320px] mx-auto select-none transition-transform duration-300 ease-out group-hover:-translate-y-1",
-        isHovered && "-translate-y-1",
-        className
-      )}
-    >
-      <svg
-        viewBox="0 0 300 230"
-        className="w-full h-full block overflow-visible"
-        role="img"
-        aria-label="Hairline isometric illustration: vector document sheet in dock"
-      >
-        {/* Slotted Dock Base */}
-        <path
-          d={dock.sil}
-          className="fill-white dark:fill-[#141413] stroke-neutral-400 dark:stroke-neutral-600"
-          strokeWidth="1.25"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d={dock.crease}
-          className="fill-none stroke-neutral-200 dark:stroke-neutral-800"
-          strokeWidth="0.9"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        {/* Slotted Track Groove */}
-        <path
-          d={slot}
-          className="fill-neutral-100 dark:fill-[#10100f] stroke-neutral-300 dark:stroke-neutral-700"
-          strokeWidth="0.9"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        {/* Standing Vector Document Sheet */}
-        <path
-          d={sheet}
-          className={cn(
-            "fill-white dark:fill-[#181817] transition-all duration-200 group-hover:stroke-blue-600 dark:group-hover:stroke-blue-400",
-            isHovered
-              ? "stroke-blue-600 dark:stroke-blue-400 stroke-[1.4px]"
-              : "stroke-neutral-700 dark:stroke-neutral-300 stroke-[1.2px]"
-          )}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        {/* Document Corner Dog-Ear Fold */}
-        <path
-          d={fold}
-          className="fill-none stroke-neutral-400 dark:stroke-neutral-600"
-          strokeWidth="0.9"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        {/* Architectural Hairline Text Rules */}
-        {lines.map((l, i) => (
-          <path
-            key={i}
-            d={l}
-            className="fill-none stroke-neutral-300/80 dark:stroke-neutral-700/80"
-            strokeWidth="0.8"
-            strokeLinecap="round"
-          />
-        ))}
-
-        {/* Application Tracker Anchor Bead */}
-        <circle
-          cx={beadP[0]}
-          cy={beadP[1]}
-          r={3}
-          className="fill-blue-600 dark:fill-blue-400"
-        />
-      </svg>
-    </div>
-  );
+  return <Canvas>
+    <path d={dock.sil} className="workflow-paper" /><path d={dock.crease} className="workflow-rule" />
+    <path d={slot} className="workflow-rule" />
+    <g className="art-drift"><path d={sheet} className="workflow-paper" />
+      <path d={fold} className="workflow-rule" /><Rules paths={lines} />
+    </g>
+    <circle cx={beadP[0]} cy={beadP[1]} r="3" className="workflow-bead art-pulse" />
+  </Canvas>;
 }
