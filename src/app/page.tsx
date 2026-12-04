@@ -93,6 +93,16 @@ const HOME_JSON_LD = {
         },
         {
           "@type": "Offer",
+          name: "Starter Pack",
+          description:
+            "Targeted one-time credit pack for occasional applications and ATS calibration testing. 100 role-tailored credits (never expire), 10 targeted resume tailors, full AI ATS rubric & keyword scan, instant ATS-clean PDF download, and full Kanban application tracker.",
+          price: String(CREDIT_PACKS.starter.price),
+          priceCurrency: CREDIT_PACKS.starter.currency,
+          availability: "https://schema.org/InStock",
+          url: `${SITE_URL}/#pricing`,
+        },
+        {
+          "@type": "Offer",
           name: "Active Seeker",
           description:
             "Targeted one-time credit pack for candidates actively applying to high-yield positions. 400 role-tailored credits (never expire), Synchronized Cover Letters, ATS Deep Semantic Rubric Audit, and unlimited Vector PDF & LaTeX exports.",

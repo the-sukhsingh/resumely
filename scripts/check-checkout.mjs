@@ -41,9 +41,11 @@ try {
   });
   await page.goto(baseUrl, { waitUntil: 'networkidle' });
   const pricing = page.locator('#pricing');
+  assert.equal(await pricing.getByRole('link', { name: 'Get Starter Pack' }).getAttribute('href'), '/checkout?plan=starter');
   assert.equal(await pricing.getByRole('link', { name: 'Get Active Seeker' }).getAttribute('href'), '/checkout?plan=active');
   assert.equal(await pricing.getByRole('link', { name: 'Get Pro Scale' }).getAttribute('href'), '/checkout?plan=pro');
   assert.equal(await pricing.getByRole('link', { name: 'Start free' }).getAttribute('href'), '/auth');
+  assert.ok((await pricing.textContent()).includes('₹99'));
   assert.ok((await pricing.textContent()).includes('₹298'));
   assert.ok((await pricing.textContent()).includes('₹599'));
   await pricing.getByRole('link', { name: 'Get Active Seeker' }).click();

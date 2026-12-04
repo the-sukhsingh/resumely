@@ -1,7 +1,7 @@
 # Credit-pack checkout
 
-The paid landing-page cards link to `/checkout?plan=active` and
-`/checkout?plan=pro`. Signed-out visitors see a Google login prompt; its callback
+The paid landing-page cards link to `/checkout?plan=starter`, `/checkout?plan=active`,
+and `/checkout?plan=pro`. Signed-out visitors see a Google login prompt; its callback
 returns to the selected pack. Signed-in visitors review the pack and choose
 **Continue to payment**, which posts the pack ID to `/api/checkout` and opens
 Dodo's hosted checkout. The free Starter Trial goes through signup and does not

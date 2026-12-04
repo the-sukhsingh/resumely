@@ -14,6 +14,12 @@ const plans = [
     features: ['1 Master Career Ledger', 'Full AI ATS rubric & keyword scan', 'Unlimited Vector LaTeX & PDF exports', 'Full Application Kanban tracker', 'Starter credits never expire'],
   },
   {
+    id: 'starter', name: 'Starter Pack', price: creditPackPrice('starter'), cadence: 'One-time purchase',
+    description: 'Targeted credits for occasional applications and ATS calibration testing.',
+    credits: '100 role-tailored credits', cta: 'Get Starter Pack', popular: false,
+    features: ['10 targeted resume tailors', 'Full AI ATS rubric & keyword scan', 'Instant ATS-clean PDF download', 'Full Kanban application tracker', 'Credits never expire'],
+  },
+  {
     id: 'active', name: 'Active Seeker', price: creditPackPrice('active'), cadence: 'One-time purchase',
     description: 'For a focused search. Find the right fit, then make every application count.',
     credits: '400 role-tailored credits', cta: 'Get Active Seeker', popular: true,
@@ -35,9 +41,9 @@ export default function Pricing() {
         <h2 className="font-serif text-3xl font-normal leading-[1.18] tracking-[-0.02em] sm:text-4xl lg:text-[42px]">Pricing,<br />calibrated</h2>
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-[15px]">No subscriptions. Pick the credits you need for your next chapter. Your unused balance stays yours.</p>
       </div>
-      <div className="mx-auto grid max-w-md grid-cols-1 items-stretch gap-4 lg:max-w-none lg:grid-cols-3 lg:gap-5">
+      <div className="mx-auto grid max-w-md grid-cols-1 items-stretch gap-4 md:max-w-3xl md:grid-cols-2 lg:max-w-none lg:grid-cols-4 xl:gap-5">
         {plans.map((plan, index) => <article key={plan.name} className={cn(
-          'pricing-card relative isolate flex flex-col overflow-hidden rounded-3xl border bg-card p-6 sm:p-7',
+          'pricing-card relative isolate flex flex-col overflow-hidden rounded-3xl border bg-card p-6 lg:p-5 xl:p-6',
           plan.popular ? 'pricing-card-featured bg-blue-50/40 dark:bg-blue-950/15' : 'border-border',
         )}>
           <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-52">
