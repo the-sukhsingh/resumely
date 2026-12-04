@@ -31,10 +31,11 @@ try {
     const headline = page.getByRole('button', { name: 'roles: show the next resume target' });
     await headline.click();
     await page.getByRole('button', { name: 'teams: show the next resume target' }).waitFor();
-    await page.getByRole('button', { name: 'Open navigation menu' }).click();
-    await page.getByRole('link', { name: 'MCP', exact: true }).first().waitFor({ state: 'visible' });
-    await page.keyboard.press('Escape');
-    await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Open navigation menu');
+    const navigation = page.getByRole('navigation');
+    assert.equal(await navigation.getByRole('link', {name:'Check your resume', exact:true}).getAttribute('href'), '/ats');
+    assert.equal(await navigation.getByRole('button', {name:'Build your resume', exact:true}).count(), 1);
+    assert.deepEqual(await navigation.getByRole('link').allTextContents(), ['Skip to content', 're.', 'Check your resume']);
+    assert.equal(await navigation.getByRole('button', {name:'Open navigation menu'}).count(), 0);
     await page.locator('#faq summary').first().scrollIntoViewIfNeeded();
     await page.locator('#faq summary').first().focus();
     await page.keyboard.press('Enter');
@@ -63,12 +64,17 @@ try {
   const page = await browser.newPage();
   for (const route of ['/ats', '/mcp', '/resume-questions', '/privacy', '/support']) {
     const response = await page.goto(`http://127.0.0.1:3000${route}`, { waitUntil: 'networkidle' });
+    const navigation = page.getByRole('navigation');
+    assert.equal(await navigation.getByRole('link', {name:'Resume answers', exact:true}).count(), 0);
+    assert.equal(await navigation.getByRole('link', {name:'MCP', exact:true}).count(), 0);
+    assert.equal(await navigation.getByRole('link', {name:'Check your resume', exact:true}).count(), 1);
+    assert.equal(await navigation.getByRole('button', {name:'Build your resume', exact:true}).count(), 1);
     assert.equal(response.status(), 200, route);
     assert.equal(await page.locator('h1').count(), 1, route);
   }
   await page.goto('http://127.0.0.1:3000/', {waitUntil:'networkidle'});
-  await page.getByRole('navigation').getByRole('link', {name:'MCP', exact:true}).click();
-  await page.waitForURL('**/mcp');
+  await page.getByRole('navigation').getByRole('link', {name:'Check your resume', exact:true}).click();
+  await page.waitForURL('**/ats');
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].some(link => link.href.includes('/globals-')));
   await page.getByRole('navigation').getByRole('link', {name:'re.', exact:true}).click();
   await page.waitForURL('http://127.0.0.1:3000/');
@@ -95,5 +101,5 @@ try {
   await writeFile('artifacts/local-browser-results.json', JSON.stringify(results, null, 2));
   console.log(JSON.stringify(results, null, 2));
   assert.ok(results.every(result => result.errors.length === 0 && result.accessibility.length === 0));
-  console.log('Passed: keyboard navigation, menu focus restoration, headline, FAQ, responsive widths, both themes, public routes, and full-page WCAG axe audit.');
+  console.log('Passed: keyboard navigation, signed-out navbar actions, headline, FAQ, responsive widths, both themes, public routes, and full-page WCAG axe audit.');
 } finally { await browser.close(); }
