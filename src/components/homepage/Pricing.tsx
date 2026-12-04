@@ -8,12 +8,6 @@ import BlinkingGrid from '@/components/custom/blinking-grid';
 
 const plans = [
   {
-    id: 'free', name: 'Starter Trial', price: '₹0', cadence: 'Free on signup',
-    description: 'Set up your career record and try your first tailored applications.',
-    credits: '25 starter credits', cta: 'Start free', popular: false,
-    features: ['1 Master Career Ledger', 'Full AI ATS rubric & keyword scan', 'Unlimited Vector LaTeX & PDF exports', 'Full Application Kanban tracker', 'Starter credits never expire'],
-  },
-  {
     id: 'starter', name: 'Starter Pack', price: creditPackPrice('starter'), cadence: 'One-time purchase',
     description: 'Targeted credits for occasional applications and ATS calibration testing.',
     credits: '100 role-tailored credits', cta: 'Get Starter Pack', popular: false,
@@ -41,7 +35,7 @@ export default function Pricing() {
         <h2 className="font-serif text-3xl font-normal leading-[1.18] tracking-[-0.02em] sm:text-4xl lg:text-[42px]">Pricing,<br />calibrated</h2>
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-[15px]">No subscriptions. Pick the credits you need for your next chapter. Your unused balance stays yours.</p>
       </div>
-      <div className="mx-auto grid max-w-md grid-cols-1 items-stretch gap-4 md:max-w-3xl md:grid-cols-2 lg:max-w-none lg:grid-cols-4 xl:gap-5">
+      <div className="mx-auto grid max-w-md grid-cols-1 items-stretch gap-4 md:max-w-3xl md:grid-cols-2 lg:max-w-none lg:grid-cols-3 xl:gap-5">
         {plans.map((plan, index) => <article key={plan.name} className={cn(
           'pricing-card relative isolate flex flex-col overflow-hidden rounded-3xl border bg-card p-6 lg:p-5 xl:p-6',
           plan.popular ? 'pricing-card-featured bg-blue-50/40 dark:bg-blue-950/15' : 'border-border',
@@ -67,7 +61,7 @@ export default function Pricing() {
           </ul>
           <div className="mt-auto pt-8">
             <ColoredButton asChild color={plan.popular ? 'blue' : 'neutral'} className="h-11 w-full rounded-full text-sm">
-              <Link href={plan.id === 'free' ? isAuthenticated ? '/resume' : '/auth' : checkoutPath(plan.id)}>{plan.cta}<ArrowRight aria-hidden="true" className="size-4" /></Link>
+              <Link href={isAuthenticated ? checkoutPath(plan.id) : '/auth' }>{plan.cta}<ArrowRight aria-hidden="true" className="size-4" /></Link>
             </ColoredButton>
           </div>
         </article>)}
