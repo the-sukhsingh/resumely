@@ -35,17 +35,29 @@ export default function Faq() {
             .
           </p>
         </div>
-        <div className="divide-y divide-border border-y border-border lg:col-span-7">
+        <div className="divide-y divide-border/60 border-y border-border/60 lg:col-span-7">
           {productFaqs.map((faq) => (
-            <details
-              key={faq.id}
-              name="product-questions"
-              className="group py-5"
-            >
-              <summary className="cursor-pointer rounded-sm pr-4 text-base font-medium leading-7 focus-visible:outline-2 focus-visible:outline-offset-4">
-                {faq.question}
+            <details key={faq.id} name="product-questions" className="group">
+              <summary className="flex min-h-20 cursor-pointer list-none items-center justify-between gap-5 rounded-lg py-5 text-left text-base font-medium leading-6 focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-4 sm:gap-8 sm:text-[17px] [&::-webkit-details-marker]:hidden">
+                <span className="min-w-0">{faq.question}</span>
+                <span
+                  aria-hidden="true"
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border/60 text-muted-foreground transition-colors duration-150 group-hover:bg-muted/60 group-hover:text-foreground group-open:bg-muted/60 group-open:text-foreground"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    className="size-4"
+                  >
+                    <path d="M5 12h14" />
+                    <path d="M12 5v14" className="group-open:hidden" />
+                  </svg>
+                </span>
               </summary>
-              <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
+              <p className="max-w-[62ch] pb-6 pr-1 text-sm leading-7 text-muted-foreground sm:pr-14 sm:text-[15px]">
                 {faq.answer}
               </p>
             </details>
