@@ -1,8 +1,6 @@
 import { Moon, Sun } from 'lucide-react';
-import ColoredButton from '@/components/custom/colored-button';
 import Link from '@/components/navigation/Link';
 import { ModeToggle } from '@/components/theme/ThemeToggle';
-import { signIn } from '@/lib/auth-actions';
 
 type Props = { enhanced?: boolean; scrolled?: boolean };
 
@@ -15,10 +13,6 @@ export default function PublicNavbar({ enhanced = false, scrolled = false }: Pro
       <div className="flex h-12 items-center justify-between gap-1">
         <NavigationLink href="/" className="shrink-0 font-mono font-medium tracking-tight text-lg sm:text-xl">re.</NavigationLink>
         <div className="flex items-center gap-1.5 sm:gap-3">
-          <ColoredButton asChild color="neutral" className="h-9 rounded-full px-2 text-[11px] min-[400px]:px-3 min-[400px]:text-xs sm:px-4 sm:text-sm">
-            <NavigationLink href="/ats">Check your resume</NavigationLink>
-          </ColoredButton>
-          <ColoredButton type="button" data-home-signin color="blue" onClick={enhanced ? () => void signIn('google') : undefined} className="h-9 rounded-full px-2 text-[11px] min-[400px]:px-3 min-[400px]:text-xs sm:px-4 sm:text-sm">Build your resume</ColoredButton>
           {enhanced ? <ModeToggle /> : <button type="button" data-home-theme aria-label="Toggle theme" className="relative inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-border hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 sm:size-8">
             <Sun aria-hidden="true" className="size-4 dark:hidden" /><Moon aria-hidden="true" className="hidden size-4 dark:block" />
           </button>}

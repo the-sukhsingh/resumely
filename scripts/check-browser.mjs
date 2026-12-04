@@ -32,9 +32,12 @@ try {
     await headline.click();
     await page.getByRole('button', { name: 'teams: show the next resume target' }).waitFor();
     const navigation = page.getByRole('navigation');
-    assert.equal(await navigation.getByRole('link', {name:'Check your resume', exact:true}).getAttribute('href'), '/ats');
-    assert.equal(await navigation.getByRole('button', {name:'Build your resume', exact:true}).count(), 1);
-    assert.deepEqual(await navigation.getByRole('link').allTextContents(), ['Skip to content', 're.', 'Check your resume']);
+    assert.equal(await navigation.getByRole('link', {name:'Check your resume', exact:true}).count(), 0);
+    assert.equal(await navigation.getByRole('button', {name:'Build your resume', exact:true}).count(), 0);
+    assert.deepEqual(await navigation.getByRole('link').allTextContents(), ['Skip to content', 're.']);
+    const hero = page.locator('#hero');
+    assert.equal(await hero.getByRole('link', {name:'Check your resume', exact:true}).getAttribute('href'), '/ats');
+    assert.equal(await hero.getByRole('button', {name:'Build your resume', exact:true}).getAttribute('data-color'), 'blue');
     assert.equal(await navigation.getByRole('button', {name:'Open navigation menu'}).count(), 0);
     await page.locator('#faq summary').first().scrollIntoViewIfNeeded();
     await page.locator('#faq summary').first().focus();
@@ -67,13 +70,13 @@ try {
     const navigation = page.getByRole('navigation');
     assert.equal(await navigation.getByRole('link', {name:'Resume answers', exact:true}).count(), 0);
     assert.equal(await navigation.getByRole('link', {name:'MCP', exact:true}).count(), 0);
-    assert.equal(await navigation.getByRole('link', {name:'Check your resume', exact:true}).count(), 1);
-    assert.equal(await navigation.getByRole('button', {name:'Build your resume', exact:true}).count(), 1);
+    assert.equal(await navigation.getByRole('link', {name:'Check your resume', exact:true}).count(), 0);
+    assert.equal(await navigation.getByRole('button', {name:'Build your resume', exact:true}).count(), 0);
     assert.equal(response.status(), 200, route);
     assert.equal(await page.locator('h1').count(), 1, route);
   }
   await page.goto('http://127.0.0.1:3000/', {waitUntil:'networkidle'});
-  await page.getByRole('navigation').getByRole('link', {name:'Check your resume', exact:true}).click();
+  await page.locator('#hero').getByRole('link', {name:'Check your resume', exact:true}).click();
   await page.waitForURL('**/ats');
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].some(link => link.href.includes('/globals-')));
   await page.getByRole('navigation').getByRole('link', {name:'re.', exact:true}).click();
@@ -87,19 +90,19 @@ try {
     return route.fulfill({json:{url:'http://127.0.0.1:3000/auth?browser-audit=1'}});
   });
   await page.goto('http://127.0.0.1:3000/', {waitUntil:'networkidle'});
-  const pricingAction = page.getByRole('button', {name:'Get Active Seeker', exact:true});
-  await pricingAction.click();
+  const buildAction = page.locator('#hero').getByRole('button', {name:'Build your resume', exact:true});
+  await buildAction.click();
   await page.getByRole('alert').filter({hasText:'Unable to start sign-in'}).waitFor();
-  assert.equal(await pricingAction.isEnabled(), true, 'Sign-in failures must allow retry');
+  assert.equal(await buildAction.isEnabled(), true, 'Sign-in failures must allow retry');
   await page.unroute('**/api/auth/csrf');
   await page.route('**/api/auth/csrf', route => route.fulfill({json:{csrfToken:'browser-audit'}}));
-  await pricingAction.click();
+  await buildAction.click();
   await page.waitForURL('**/auth?browser-audit=1');
-  assert.ok(signInRequested, 'The first click must activate the pricing CTA');
+  assert.ok(signInRequested, 'The first click must activate the hero build CTA');
   await page.goBack({waitUntil:'domcontentloaded'});
   await page.waitForFunction(() => !document.querySelector('[data-home-signin][aria-busy="true"]'), null, {timeout:10000});
   await writeFile('artifacts/local-browser-results.json', JSON.stringify(results, null, 2));
   console.log(JSON.stringify(results, null, 2));
   assert.ok(results.every(result => result.errors.length === 0 && result.accessibility.length === 0));
-  console.log('Passed: keyboard navigation, signed-out navbar actions, headline, FAQ, responsive widths, both themes, public routes, and full-page WCAG axe audit.');
+  console.log('Passed: keyboard navigation, hero resume actions, signed-out navbar, headline, FAQ, responsive widths, both themes, public routes, and full-page WCAG axe audit.');
 } finally { await browser.close(); }

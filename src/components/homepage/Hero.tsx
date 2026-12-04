@@ -15,6 +15,7 @@ export default function Hero() {
     <div className="relative w-full h-[120vh]">
       <div className="sticky top-0 h-dvh w-full flex items-center justify-center overflow-hidden">
         <section
+          id="hero"
           className="relative isolate w-full h-full flex items-center justify-center pt-24 sm:pt-28 md:pt-32 pb-20 sm:pb-28 overflow-hidden bg-background border border-border/40"
         >
           {/* Background architectural bars */}
@@ -39,31 +40,35 @@ export default function Hero() {
               </p>
             </div>
 
-            {/* Primary Call to Action Button - 2x Spacing from text group */}
-            <div className="mt-8 sm:mt-10">
+            {/* Resume actions */}
+            <div className="mt-8 flex flex-col items-center justify-center gap-3 min-[400px]:flex-row sm:mt-10">
+              <ColoredButton
+                asChild
+                color="neutral"
+                className="h-11 rounded-full px-5 text-sm"
+              >
+                <Link href="/ats">Check your resume</Link>
+              </ColoredButton>
               {isAuthenticated ? (
                 <ColoredButton
                   asChild
-                  color="neutral"
-                  size="xl"
-                  className="h-12 rounded-full pl-7 pr-6 text-sm sm:text-base font-medium shadow-sm hover:shadow-md active:scale-[0.96] transition-[transform,shadow,color,background-color] duration-150 ease-out cursor-pointer"
+                  color="blue"
+                  className="h-11 rounded-full px-5 text-sm"
                 >
                   <Link href="/resume" className="inline-flex items-center gap-2">
                     <span>Open your resumes</span>
-                    <ChevronRight className="w-4 h-4 stroke-[2.2] transition-transform duration-150 group-hover/colored-button:translate-x-0.5" />
+                    <ChevronRight aria-hidden="true" className="w-4 h-4 stroke-[2.2] transition-transform duration-150 group-hover/colored-button:translate-x-0.5" />
                   </Link>
                 </ColoredButton>
               ) : (
                 <ColoredButton
                   type="button"
-                  color="neutral"
-                  size="xl"
+                  color="blue"
                   onClick={() => signIn("google")}
                   data-home-signin
-                  className="h-12 rounded-full pl-7 pr-6 text-sm sm:text-base font-medium shadow-sm hover:shadow-md active:scale-[0.96] transition-[transform,shadow,color,background-color] duration-150 ease-out cursor-pointer inline-flex items-center gap-2"
+                  className="h-11 rounded-full px-5 text-sm"
                 >
                   <span>Build your resume</span>
-                  <ChevronRight className="w-4 h-4 stroke-[2.2] transition-transform duration-150 group-hover/colored-button:translate-x-0.5" />
                 </ColoredButton>
               )}
             </div>
