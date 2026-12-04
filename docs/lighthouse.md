@@ -33,7 +33,7 @@ All four Lighthouse runs scored **100**. Full-page axe checks found no violation
 the checked WCAG rules in light or dark mode, with deferred rendering disabled.
 Browser checks cover the skip link, keyboard navigation, hero actions, theme switching,
 headline control, all 12 live illustration scenes, and widths of 320, 768, and 1440px. Motion
-checks cover actual shader/SVG/pixel movement, pause controls, offscreen pausing,
+checks cover actual shader/SVG/pixel movement, offscreen pausing,
 reduced motion, rapid FAQ reversals, no-JavaScript rendering, and hydrated navigation.
 A manual screen-reader walkthrough was not performed.
 
@@ -100,8 +100,7 @@ space; headings and descriptions remain selectable HTML. CSS transform/opacity a
 bring the shader, vector scenes, and pricing pixels to life. Section-boundary observers
 defer painting vector canvases and creating their animations until first view, reserving
 their aspect ratios. Scene observers pause motion outside a small viewport buffer;
-document visibility pauses background tabs, and a hero control
-lets visitors pause ambient motion. Reduced-motion preferences suppress ambient movement.
+document visibility pauses background tabs. Reduced-motion preferences suppress ambient movement.
 Both anonymous HTML and hydrated navigation share the same small motion controller.
 
 FAQ panels keep native details semantics and work without JavaScript. Pointer activation

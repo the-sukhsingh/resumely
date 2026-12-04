@@ -8,6 +8,10 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true });
 try {
   for (const theme of ['light', 'dark']) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, colorScheme: theme });
+    // A preference saved by the retired button must not leave motion stuck off.
+    await page.addInitScript(() => {
+      try { localStorage.setItem('landing-motion', 'paused'); } catch { /* No storage on opaque origins. */ }
+    });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
@@ -17,12 +21,7 @@ try {
     const before = await bar.evaluate(element => getComputedStyle(element, '::after').transform);
     await page.waitForTimeout(500);
     assert.notEqual(await bar.evaluate(element => getComputedStyle(element, '::after').transform), before, 'The shader must actually move');
-    const pause = page.locator('[data-motion-toggle]');
-    await pause.click();
-    assert.equal(await pause.getAttribute('aria-pressed'), 'true');
-    assert.equal(await bar.evaluate(element => getComputedStyle(element, '::after').animationPlayState), 'paused');
-    await pause.click();
-    assert.equal(await pause.getAttribute('aria-pressed'), 'false');
+    assert.equal(await page.locator('[data-motion-toggle]').count(), 0);
     for (const section of ['hero', 'features', 'workflow', 'pricing']) {
       await page.locator(`#${section}`).scrollIntoViewIfNeeded();
       const canvases = page.locator(`#${section} .feature-scene`);
@@ -81,7 +80,7 @@ try {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.locator('#hero').scrollIntoViewIfNeeded();
     assert.equal(await bar.evaluate(element => getComputedStyle(element, '::after').animationName), 'none');
-    assert.equal(await pause.isDisabled(), true);
+    await page.waitForFunction(() => document.documentElement.hasAttribute('data-motion-paused'));
     assert.deepEqual(errors, []);
     await page.close();
   }
@@ -90,8 +89,8 @@ try {
   await page.getByRole('navigation').getByRole('link', { name: 're.', exact: true }).click();
   await page.waitForURL(`${baseUrl}/`);
   await page.waitForFunction(() => document.querySelector('.hero-bars')?.hasAttribute('data-in-view'));
-  await page.locator('[data-motion-toggle]').click();
-  assert.equal(await page.locator('html').getAttribute('data-motion-paused'), '');
+  assert.equal(await page.locator('[data-motion-toggle]').count(), 0);
+  assert.equal(await page.locator('.hero-bars').evaluate(element => getComputedStyle(element, '::after').animationPlayState), 'running');
   await page.close();
   const noJs = await browser.newPage({ javaScriptEnabled: false });
   await noJs.goto(baseUrl);
@@ -101,5 +100,5 @@ try {
   await noJs.locator('#features .feature-scene').first().scrollIntoViewIfNeeded();
   assert.ok((await noJs.locator('#features .original-feature-art').first().boundingBox()).width > 0);
   await noJs.close();
-  console.log('Passed: live SVGs, shader/pixel motion, offscreen pause, manual pause, reduced motion, interruptible FAQ, keyboard, no-JS fallback and hydrated navigation.');
+  console.log('Passed: live SVGs, shader/pixel motion, offscreen pause, retired pause preference, reduced motion, interruptible FAQ, keyboard, no-JS fallback and hydrated navigation.');
 } finally { await browser.close(); }

@@ -6,20 +6,10 @@ export function setupLandingMotion(root: HTMLElement) {
   const scenes = root.querySelectorAll<HTMLElement>('[data-motion-scene]');
   const faqs = root.querySelectorAll<HTMLDetailsElement>('#faq details');
   const running = new Map<HTMLDetailsElement, { animation: Animation; expanded: boolean }>();
-  let paused = false;
-  root.dataset.motionReady = '';
-  try { paused = localStorage.getItem('landing-motion') === 'paused'; } catch { /* Optional preference. */ }
-
   const sync = () => {
-    const stopped = paused || reduced.matches || document.hidden;
+    const stopped = reduced.matches || document.hidden;
     documentRoot.toggleAttribute('data-motion-paused', stopped);
     scenes.forEach(scene => scene.toggleAttribute('data-in-view', !stopped && visible.has(scene)));
-    root.querySelectorAll<HTMLButtonElement>('[data-motion-toggle]').forEach(button => {
-      button.setAttribute('aria-pressed', String(paused || reduced.matches));
-      const label = button.querySelector('[data-motion-label]');
-      if (label) label.textContent = paused || reduced.matches ? 'Animations paused' : 'Pause animations';
-      button.disabled = reduced.matches;
-    });
     if (stopped) running.forEach(({ animation, expanded }, details) => {
       animation.cancel();
       details.open = expanded;
@@ -56,13 +46,13 @@ export function setupLandingMotion(root: HTMLElement) {
   function setExpanded(details: HTMLDetailsElement, expanded: boolean, animate: boolean) {
     const panel = details.querySelector<HTMLElement>('.faq-answer');
     if (!panel) return;
-    details.toggleAttribute('data-instant', !animate || reduced.matches || paused);
+    details.toggleAttribute('data-instant', !animate || reduced.matches);
     const previous = running.get(details);
     const from = details.open ? panel.getBoundingClientRect().height : 0;
     const opacity = details.open ? getComputedStyle(panel).opacity : '0';
     previous?.animation.cancel();
     running.delete(details);
-    if (!animate || reduced.matches || paused || !panel.animate) {
+    if (!animate || reduced.matches || !panel.animate) {
       details.open = expanded;
       return;
     }
@@ -79,12 +69,6 @@ export function setupLandingMotion(root: HTMLElement) {
   }
   const click = (event: MouseEvent) => {
     const element = event.target instanceof Element ? event.target : null;
-    if (element?.closest('[data-motion-toggle]')) {
-      paused = !paused;
-      try { localStorage.setItem('landing-motion', paused ? 'paused' : 'running'); } catch { /* Optional preference. */ }
-      sync();
-      return;
-    }
     const summary = element?.closest('#faq summary');
     const details = summary?.parentElement;
     if (!(details instanceof HTMLDetailsElement)) return;
@@ -110,6 +94,5 @@ export function setupLandingMotion(root: HTMLElement) {
     reduced.removeEventListener('change', sync);
     faqs.forEach(details => details.setAttribute('name', 'product-questions'));
     delete documentRoot.dataset.motionPaused;
-    delete root.dataset.motionReady;
   };
 }
