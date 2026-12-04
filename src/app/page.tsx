@@ -8,6 +8,7 @@ import Footer from "@/components/homepage/Footer";
 import LandingMotion from '@/components/homepage/LandingMotion';
 import { productFaqs } from '@/content/product-faqs';
 import { SITE_URL } from '@/lib/seo';
+import { CREDIT_PACKS } from '@/lib/credit-packs';
 
 export const metadata = {
   alternates: {
@@ -86,7 +87,7 @@ const HOME_JSON_LD = {
           description:
             "Everything you need to set up your master career record and test ATS calibration. 25 non-expiring starter credits, 1 Master Career Ledger, full AI ATS rubric & keyword scan, unlimited Vector LaTeX & PDF exports, and full Application Kanban tracker.",
           price: "0",
-          priceCurrency: "USD",
+          priceCurrency: "INR",
           availability: "https://schema.org/InStock",
           url: `${SITE_URL}/#pricing`,
         },
@@ -95,8 +96,8 @@ const HOME_JSON_LD = {
           name: "Active Seeker",
           description:
             "Targeted one-time credit pack for candidates actively applying to high-yield positions. 400 role-tailored credits (never expire), Synchronized Cover Letters, ATS Deep Semantic Rubric Audit, and unlimited Vector PDF & LaTeX exports.",
-          price: "19",
-          priceCurrency: "USD",
+          price: String(CREDIT_PACKS.active.price),
+          priceCurrency: CREDIT_PACKS.active.currency,
           availability: "https://schema.org/InStock",
           url: `${SITE_URL}/#pricing`,
         },
@@ -105,8 +106,8 @@ const HOME_JSON_LD = {
           name: "Pro Scale",
           description:
             "Comprehensive one-time credit pack for high-volume searches and multiple career tracks. 1,000 role-tailored credits (never expire), Multiple Career Tracks & Branches, custom LaTeX & typography tuning, and priority parser throughput.",
-          price: "39",
-          priceCurrency: "USD",
+          price: String(CREDIT_PACKS.pro.price),
+          priceCurrency: CREDIT_PACKS.pro.currency,
           availability: "https://schema.org/InStock",
           url: `${SITE_URL}/#pricing`,
         },

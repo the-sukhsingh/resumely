@@ -11,6 +11,8 @@ import { Loader2, ShieldCheck, ArrowRight, Check, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import Link from "@/components/navigation/Link";
+import { CREDIT_PACKS, creditPackPrice } from '@/lib/credit-packs';
+import { requestCheckout } from '@/lib/checkout-client';
 
 interface Props {
   open: boolean;
@@ -34,8 +36,8 @@ const CREDIT_PLANS: CreditPlan[] = [
     id: 'starter',
     name: 'Starter Pack',
     badge: 'Occasional',
-    price: '₹99',
-    credits: 100,
+    price: creditPackPrice('starter'),
+    credits: CREDIT_PACKS.starter.credits,
     description: 'Targeted credits for occasional applications and ATS calibration testing.',
     features: [
       '100 non-expiring credits',
@@ -51,8 +53,8 @@ const CREDIT_PLANS: CreditPlan[] = [
     id: 'active',
     name: 'Active Seeker',
     badge: 'Most Popular',
-    price: '₹299',
-    credits: 400,
+    price: creditPackPrice('active'),
+    credits: CREDIT_PACKS.active.credits,
     description: 'Targeted credits for active candidates applying to high-yield positions.',
     features: [
       '400 role-tailored credits',
@@ -68,8 +70,8 @@ const CREDIT_PLANS: CreditPlan[] = [
     id: 'pro',
     name: 'Pro Scale',
     badge: 'Best Value',
-    price: '₹599',
-    credits: 1000,
+    price: creditPackPrice('pro'),
+    credits: CREDIT_PACKS.pro.credits,
     description: 'Comprehensive credits for high-volume searches and multiple career tracks.',
     features: [
       '1,000 role-tailored credits',
@@ -120,26 +122,9 @@ export default function BuyCreditsDialog({ open, onOpenChange }: Props) {
   const handleCheckout = async (planType: 'starter' | 'active' | 'pro') => {
     setLoadingPlan(planType);
     try {
-      const response = await fetch('/api/checkout', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ planType }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to initiate checkout session');
-      }
-
-      if (data.url) {
-        toast.success('Redirecting to secure checkout...');
-        window.location.assign(data.url);
-      } else {
-        throw new Error('Checkout URL was not returned by server');
-      }
+      const url = await requestCheckout(planType);
+      toast.success('Redirecting to secure checkout...');
+      window.location.assign(url);
     } catch (error: unknown) {
       console.error('Checkout error:', error);
       const msg = error instanceof Error ? error.message : 'An unexpected error occurred. Please try again.';

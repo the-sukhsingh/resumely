@@ -1,31 +1,31 @@
 import Link from '@/components/navigation/Link';
 import { Check, ArrowRight } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { signIn } from '@/lib/auth-client';
+import { checkoutPath, creditPackPrice } from '@/lib/credit-packs';
 import { cn } from '@/lib/utils';
 import ColoredButton from '@/components/custom/colored-button';
 import BlinkingGrid from '@/components/custom/blinking-grid';
 
 const plans = [
   {
-    name: 'Starter Trial', price: '$0', cadence: 'Free on signup',
+    id: 'free', name: 'Starter Trial', price: '₹0', cadence: 'Free on signup',
     description: 'Set up your career record and try your first tailored applications.',
     credits: '25 starter credits', cta: 'Start free', popular: false,
     features: ['1 Master Career Ledger', 'Full AI ATS rubric & keyword scan', 'Unlimited Vector LaTeX & PDF exports', 'Full Application Kanban tracker', 'Starter credits never expire'],
   },
   {
-    name: 'Active Seeker', price: '$19', cadence: 'One-time purchase',
+    id: 'active', name: 'Active Seeker', price: creditPackPrice('active'), cadence: 'One-time purchase',
     description: 'For a focused search. Find the right fit, then make every application count.',
     credits: '400 role-tailored credits', cta: 'Get Active Seeker', popular: true,
     features: ['Synchronized Cover Letters', 'ATS Deep Semantic Rubric Audit', 'Unlimited Vector PDF & LaTeX exports', 'Credits never expire'],
   },
   {
-    name: 'Pro Scale', price: '$39', cadence: 'One-time purchase',
+    id: 'pro', name: 'Pro Scale', price: creditPackPrice('pro'), cadence: 'One-time purchase',
     description: 'More room to explore multiple roles, career tracks, and opportunities.',
     credits: '1,000 role-tailored credits', cta: 'Get Pro Scale', popular: false,
     features: ['Multiple Career Tracks & Branches', 'Custom LaTeX & typography tuning', 'Priority parser throughput', 'Credits never expire'],
   },
-];
+] as const;
 
 export default function Pricing() {
   const { isAuthenticated } = useAuth();
@@ -60,11 +60,9 @@ export default function Pricing() {
             </li>)}
           </ul>
           <div className="mt-auto pt-8">
-            {isAuthenticated ? <ColoredButton asChild color={plan.popular ? 'blue' : 'neutral'} className="h-11 w-full rounded-full text-sm">
-              <Link href="/resume">{plan.cta}<ArrowRight aria-hidden="true" className="size-4" /></Link>
-            </ColoredButton> : <ColoredButton type="button" color={plan.popular ? 'blue' : 'neutral'} onClick={() => signIn('google')} data-home-signin className="h-11 w-full rounded-full text-sm">
-              {plan.cta}<ArrowRight aria-hidden="true" className="size-4" />
-            </ColoredButton>}
+            <ColoredButton asChild color={plan.popular ? 'blue' : 'neutral'} className="h-11 w-full rounded-full text-sm">
+              <Link href={plan.id === 'free' ? isAuthenticated ? '/resume' : '/auth' : checkoutPath(plan.id)}>{plan.cta}<ArrowRight aria-hidden="true" className="size-4" /></Link>
+            </ColoredButton>
           </div>
         </article>)}
       </div>

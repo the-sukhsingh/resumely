@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AtsRouteImport } from './routes/ats'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
@@ -65,6 +66,11 @@ const AtsRoute = AtsRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutRoute = CheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
 const McpRoute = McpRouteImport.update({
@@ -240,6 +246,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/ats': typeof AtsRoute
   '/auth': typeof AuthRoute
+  '/checkout': typeof CheckoutRoute
   '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -279,6 +286,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/ats': typeof AtsRoute
   '/auth': typeof AuthRoute
+  '/checkout': typeof CheckoutRoute
   '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -319,6 +327,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/ats': typeof AtsRoute
   '/auth': typeof AuthRoute
+  '/checkout': typeof CheckoutRoute
   '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -360,6 +369,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/ats'
     | '/auth'
+    | '/checkout'
     | '/mcp'
     | '/privacy'
     | '/robots.txt'
@@ -399,6 +409,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/ats'
     | '/auth'
+    | '/checkout'
     | '/mcp'
     | '/privacy'
     | '/robots.txt'
@@ -438,6 +449,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/ats'
     | '/auth'
+    | '/checkout'
     | '/mcp'
     | '/privacy'
     | '/robots.txt'
@@ -478,6 +490,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AtsRoute: typeof AtsRoute
   AuthRoute: typeof AuthRoute
+  CheckoutRoute: typeof CheckoutRoute
   McpRoute: typeof McpRoute
   PrivacyRoute: typeof PrivacyRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -541,6 +554,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout': {
+      id: '/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mcp': {
@@ -782,6 +802,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AtsRoute: AtsRoute,
   AuthRoute: AuthRoute,
+  CheckoutRoute: CheckoutRoute,
   McpRoute: McpRoute,
   PrivacyRoute: PrivacyRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,

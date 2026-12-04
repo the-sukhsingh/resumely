@@ -5,6 +5,7 @@
   "scripts": {
     "audit:lighthouse": "node scripts/audit-lighthouse.mjs",
     "test:browser": "node scripts/check-browser.mjs",
+    "test:checkout": "node scripts/test-checkout.mjs",
     "render:previews": "node scripts/render-homepage-previews.mjs",
     "test:seo": "node scripts/test-seo.mjs",
     "test:oauth": "node scripts/test-oauth.mjs",
