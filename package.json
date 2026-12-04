@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "audit:lighthouse": "node scripts/audit-lighthouse.mjs",
+    "test:browser": "node scripts/check-browser.mjs",
+    "render:previews": "node scripts/render-homepage-previews.mjs",
     "test:seo": "node scripts/test-seo.mjs",
     "test:oauth": "node scripts/test-oauth.mjs",
     "test:pdf": "node scripts/test-pdf.mjs",
@@ -80,6 +83,8 @@
     "eslint": "^9",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
+    "lighthouse": "^13.7.0",
+    "playwright": "^1.65.1",
     "tailwindcss": "^4",
     "typescript": "^5",
     "typescript-eslint": "^8.74.0",

@@ -1,58 +1,24 @@
 "use client";
 
-import React, { useRef } from "react";
+import React from "react";
 import Link from "@/components/navigation/Link";
 import { ChevronRight } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { signIn } from "@/lib/auth-client";
-import { motion, useScroll, useTransform, useReducedMotion } from "motion/react";
 import { BarsPreview } from "@/components/custom/bg-shader";
 import ColoredButton from "@/components/custom/colored-button";
 import HeroHeadline from "./HeroHeadline";
 
 export default function Hero() {
   const { isAuthenticated } = useAuth();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const shouldReduceMotion = useReducedMotion();
-
-  // Track scroll progress of the hero section
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end start"],
-  });
-
-  // Scale down from 1 to 0.92 as user scrolls down, creating an elevated floating card
-  const rawScale = useTransform(scrollYProgress, [0, 0.75], [1, 0.92]);
-  const rawBorderRadius = useTransform(scrollYProgress, [0, 0.6], ["0px", "32px"]);
-  const rawOpacity = useTransform(scrollYProgress, [0, 0.85, 1], [1, 0.98, 0.7]);
-  const rawBoxShadow = useTransform(
-    scrollYProgress,
-    [0, 0.45],
-    [
-      "0px 0px 0px 0px rgba(0, 0, 0, 0)",
-      "0px 25px 60px -15px rgba(0, 0, 0, 0.35)",
-    ]
-  );
-
-  const scale = shouldReduceMotion ? 1 : rawScale;
-  const borderRadius = shouldReduceMotion ? "0px" : rawBorderRadius;
-  const opacity = shouldReduceMotion ? 1 : rawOpacity;
-  const boxShadow = shouldReduceMotion ? "none" : rawBoxShadow;
-
   return (
-    <div ref={containerRef} className="relative w-full h-[120vh]">
+    <div className="relative w-full h-[120vh]">
       <div className="sticky top-0 h-dvh w-full flex items-center justify-center overflow-hidden">
-        <motion.section
-          style={{
-            scale,
-            borderRadius,
-            opacity,
-            // boxShadow,
-          }}
-          className="relative w-full h-full flex items-center justify-center pt-24 sm:pt-28 md:pt-32 pb-20 sm:pb-28 overflow-hidden bg-background border border-border/40 select-none will-change-transform"
+        <section
+          className="relative w-full h-full flex items-center justify-center pt-24 sm:pt-28 md:pt-32 pb-20 sm:pb-28 overflow-hidden bg-background border border-border/40 select-none"
         >
-          {/* Background Architectural Bars Shader */}
-          <div className="absolute inset-0 z-10 h-full w-full overflow-hidden pointer-events-none opacity-85 dark:opacity-30">
+          {/* Background architectural bars */}
+          <div className="absolute inset-0 z-10 h-full w-full overflow-hidden pointer-events-none opacity-20 dark:opacity-30">
             <BarsPreview decreaseFromLeft={false} />
           </div>
 
@@ -93,6 +59,7 @@ export default function Hero() {
                   color="neutral"
                   size="xl"
                   onClick={() => signIn("google")}
+                  data-home-signin
                   className="h-12 rounded-full pl-7 pr-6 text-sm sm:text-base font-medium shadow-sm hover:shadow-md active:scale-[0.96] transition-[transform,shadow,color,background-color] duration-150 ease-out cursor-pointer inline-flex items-center gap-2"
                 >
                   <span>Build your resume</span>
@@ -102,7 +69,7 @@ export default function Hero() {
             </div>
 
           </div>
-        </motion.section>
+        </section>
       </div>
     </div>
   );

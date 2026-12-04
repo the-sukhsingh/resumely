@@ -139,7 +139,7 @@ export default function HomePage() {
       <Hero />
 
       {/* Main Content Sections with background to glide over floating hero */}
-      <div className="relative z-20 bg-background">
+      <div className="homepage-sections relative z-20 bg-background">
         {/* 3. Core Platform Capabilities */}
         <FeatureShowcase />
 

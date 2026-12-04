@@ -1,11 +1,7 @@
 "use client";
 
 import React from "react";
-import {
-  HairlineLedger,
-  HairlineCalibrate,
-  HairlineCompile,
-} from "./WorkflowIllustrations";
+import FeaturePreview from "./FeaturePreview";
 
 const STEPS = [
   {
@@ -14,7 +10,7 @@ const STEPS = [
     title: "Ingest your career record",
     description:
       "Import your existing resume or LinkedIn profile. Resumely extracts your roles, dates, and metrics into an atomic, verified master ledger.",
-    illustration: <HairlineLedger />,
+    illustration: <FeaturePreview name="HairlineLedger" workflow />,
   },
   {
     step: "02",
@@ -22,7 +18,7 @@ const STEPS = [
     title: "Calibrate to the job posting",
     description:
       "Paste the job URL or description. The semantic engine extracts core requirements and re-ranks your achievements via the Google XYZ formula.",
-    illustration: <HairlineCalibrate />,
+    illustration: <FeaturePreview name="HairlineCalibrate" workflow />,
     isFocal: true,
   },
   {
@@ -31,7 +27,7 @@ const STEPS = [
     title: "Download vector PDF & track",
     description:
       "Compile an ATS-proof vector PDF in seconds. The submission is automatically saved to your visual tracker linked to that snapshot.",
-    illustration: <HairlineCompile />,
+    illustration: <FeaturePreview name="HairlineCompile" workflow />,
   },
 ];
 
@@ -44,7 +40,7 @@ export default function Workflow() {
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Subtle ambient lighting behind workflow section for the bluish tone */}
         <div
-          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[340px] bg-blue-500/[0.04] dark:bg-blue-500/[0.07] blur-[140px] rounded-full"
+          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] max-w-full h-[340px] bg-[radial-gradient(ellipse,rgba(59,130,246,0.04),transparent_70%)] dark:bg-[radial-gradient(ellipse,rgba(59,130,246,0.07),transparent_70%)] rounded-full"
           aria-hidden="true"
         />
 
@@ -72,7 +68,7 @@ export default function Workflow() {
               {/* Step Narrative */}
               <div className="space-y-2">
                 <div
-                  className={ "font-mono text-[11px] text-neutral-400 dark:text-neutral-500 group-hover:text-neutral-600 dark:group-hover:text-neutral-300 uppercase tracking-wider transition-colors duration-200"
+                  className={ "font-mono text-[11px] text-neutral-600 dark:text-neutral-400 group-hover:text-neutral-600 dark:group-hover:text-neutral-300 uppercase tracking-wider transition-colors duration-200"
                   }
                 >
                   {s.step} / {s.phase}

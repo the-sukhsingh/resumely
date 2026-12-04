@@ -1,0 +1,19 @@
+@import "tailwindcss" source(none);
+@import "./base.css";
+
+/* Only the anonymous marketing page. All hydrated screens use globals.css. */
+@source "../routes/__root.tsx";
+@source "./page.tsx";
+@source "../components/homepage/PublicNavbar.tsx";
+@source "../components/homepage/Hero.tsx";
+@source "../components/homepage/HeroHeadline.tsx";
+@source "../components/homepage/FeatureShowcase.tsx";
+@source "../components/homepage/FeatureCard.tsx";
+@source "../components/homepage/FeaturePreview.tsx";
+@source "../components/homepage/Workflow.tsx";
+@source "../components/homepage/Pricing.tsx";
+@source "../components/homepage/Faq.tsx";
+@source "../components/homepage/Footer.tsx";
+@source "../components/custom/colored-button.tsx";
+@source "../components/custom/blinking-grid.tsx";
+@source "../components/custom/bg-shader.tsx";

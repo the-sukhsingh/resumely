@@ -75,29 +75,29 @@ export function LedgerIllustration() {
         <div className="z-10 flex flex-col gap-2">
           {/* Branch 1: Staff Infra (Active Focus with duo-tone Approved badge) */}
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white dark:bg-[#222220] border border-neutral-300 dark:border-neutral-700 shadow-[0_1px_3px_rgba(0,0,0,0.04)] text-[11px] font-medium text-neutral-800 dark:text-neutral-200">
-            <span className="text-[#c15f3c] dark:text-[#D97757] shrink-0 inline-flex">
+            <span className="text-[#a2482c] dark:text-[#ed987b] shrink-0 inline-flex">
               <Approved size={13} />
             </span>
             <span>Staff Infra</span>
-            <span className="text-neutral-400 dark:text-neutral-500 text-[10px]">34</span>
+            <span className="text-neutral-600 dark:text-neutral-400 text-[10px]">34</span>
           </div>
 
           {/* Branch 2: Founding */}
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white dark:bg-[#222220] border border-black/[0.06] dark:border-white/[0.08] shadow-[0_1px_2px_rgba(0,0,0,0.03)] text-[11px] font-normal text-neutral-600 dark:text-neutral-400">
-            <span className="text-neutral-400 shrink-0 inline-flex">
+            <span className="text-neutral-600 dark:text-neutral-400 shrink-0 inline-flex">
               <Chip size={13} />
             </span>
             <span>Founding</span>
-            <span className="text-neutral-400 dark:text-neutral-500 text-[10px]">28</span>
+            <span className="text-neutral-600 dark:text-neutral-400 text-[10px]">28</span>
           </div>
 
           {/* Branch 3: Fullstack */}
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white dark:bg-[#222220] border border-black/[0.06] dark:border-white/[0.08] shadow-[0_1px_2px_rgba(0,0,0,0.03)] text-[11px] font-normal text-neutral-500 dark:text-neutral-400">
-            <span className="text-neutral-400 shrink-0 inline-flex">
+            <span className="text-neutral-600 dark:text-neutral-400 shrink-0 inline-flex">
               <File size={13} />
             </span>
             <span>Fullstack</span>
-            <span className="text-neutral-400 dark:text-neutral-500 text-[10px]">18</span>
+            <span className="text-neutral-600 dark:text-neutral-400 text-[10px]">18</span>
           </div>
         </div>
       </div>
@@ -163,14 +163,14 @@ export function MatcherIllustration() {
       <div className="w-[220px] p-4 rounded-2xl bg-white dark:bg-[#222220] border border-black/[0.06] dark:border-white/[0.08] shadow-[0_2px_8px_rgba(0,0,0,0.04)] space-y-2.5">
         {/* Top Header Row with duo-tone icons */}
         <div className="flex items-center justify-between text-[11px]">
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#c15f3c]/10 dark:bg-[#D97757]/15 text-[#c15f3c] dark:text-[#D97757] font-medium text-[10.5px]">
-            <span className="text-[#c15f3c] dark:text-[#D97757] shrink-0 inline-flex">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#c15f3c]/10 dark:bg-[#D97757]/15 text-[#a2482c] dark:text-[#ed987b] font-medium text-[10.5px]">
+            <span className="text-[#a2482c] dark:text-[#ed987b] shrink-0 inline-flex">
               <Clipboard size={13} />
             </span>
             ATS Rubric
           </span>
-          <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium text-[11px]">
-            <span className="text-emerald-600 dark:text-emerald-400 shrink-0 inline-flex">
+          <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium text-[11px]">
+            <span className="text-emerald-700 dark:text-emerald-400 shrink-0 inline-flex">
               <CheckCircle size={12} />
             </span>
             94% Match
@@ -187,15 +187,15 @@ export function MatcherIllustration() {
           <div className="h-1 w-full bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden">
             <div className="h-full bg-neutral-800 dark:bg-neutral-200 rounded-full w-[94%]" />
           </div>
-          <div className="flex items-center justify-between text-[10.5px] text-neutral-400 dark:text-neutral-500">
+          <div className="flex items-center justify-between text-[10.5px] text-neutral-600 dark:text-neutral-400">
             <span className="flex items-center gap-1">
-              <span className="text-neutral-400 shrink-0 inline-flex">
+              <span className="text-neutral-600 dark:text-neutral-400 shrink-0 inline-flex">
                 <Target size={11} />
               </span>
               # raft-consensus
             </span>
             <span className="flex items-center gap-1">
-              <span className="text-neutral-400 shrink-0 inline-flex">
+              <span className="text-neutral-600 dark:text-neutral-400 shrink-0 inline-flex">
                 <Chip size={11} />
               </span>
               # grpc
@@ -223,10 +223,10 @@ export function XyzIllustration() {
           <span>Accomplished telemetry</span>
         </span>
         <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#222220] border border-black/[0.06] dark:border-white/[0.08] shadow-[0_1px_3px_rgba(0,0,0,0.03)] text-[11.5px] font-normal text-neutral-700 dark:text-neutral-300">
-          <span className="text-[#c15f3c] dark:text-[#D97757] shrink-0 inline-flex">
+          <span className="text-[#a2482c] dark:text-[#ed987b] shrink-0 inline-flex">
             <Target size={13} />
           </span>
-          <span className="font-medium text-[#c15f3c] dark:text-[#D97757]">-42% p99 latency</span>
+          <span className="font-medium text-[#a2482c] dark:text-[#ed987b]">-42% p99 latency</span>
         </span>
       </div>
 
@@ -238,8 +238,8 @@ export function XyzIllustration() {
           </span>
           <span>Rewriting Redis ingest</span>
         </span>
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white dark:bg-[#222220] border border-black/[0.06] dark:border-white/[0.08] shadow-[0_1px_2px_rgba(0,0,0,0.02)] text-[10.5px] text-neutral-400 font-mono">
-          <span className="text-neutral-400 shrink-0 inline-flex">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white dark:bg-[#222220] border border-black/[0.06] dark:border-white/[0.08] shadow-[0_1px_2px_rgba(0,0,0,0.02)] text-[10.5px] text-neutral-600 dark:text-neutral-400 font-mono">
+          <span className="text-neutral-600 dark:text-neutral-400 shrink-0 inline-flex">
             <Approved size={11} />
           </span>
           <span># xyz</span>
@@ -265,7 +265,7 @@ export function CopilotIllustration() {
             </span>
             Bullet Copilot
           </span>
-          <span className="px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-400 font-mono text-[9.5px]">
+          <span className="px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 font-mono text-[9.5px]">
             ⌘K
           </span>
         </div>
@@ -278,13 +278,13 @@ export function CopilotIllustration() {
 
         {/* Micro-badge with duo-tone Rocket */}
         <div className="flex items-center gap-2 pt-0.5 text-[10.5px]">
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#c15f3c]/10 dark:bg-[#D97757]/15 text-[#c15f3c] dark:text-[#D97757] font-medium text-[10px]">
-            <span className="text-[#c15f3c] dark:text-[#D97757] shrink-0 inline-flex">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#c15f3c]/10 dark:bg-[#D97757]/15 text-[#a2482c] dark:text-[#ed987b] font-medium text-[10px]">
+            <span className="text-[#a2482c] dark:text-[#ed987b] shrink-0 inline-flex">
               <Rocket size={11} />
             </span>
             +42% throughput
           </span>
-          <span className="text-neutral-400 text-[10px]">Zero fluff</span>
+          <span className="text-neutral-600 dark:text-neutral-400 text-[10px]">Zero fluff</span>
         </div>
       </div>
     </div>
@@ -302,12 +302,12 @@ export function VectorPdfIllustration() {
         {/* Resume Header */}
         <div>
           <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-neutral-900 dark:text-neutral-100">
-            <span className="text-neutral-400 shrink-0 inline-flex">
+            <span className="text-neutral-600 dark:text-neutral-400 shrink-0 inline-flex">
               <File size={13} />
             </span>
             <span>Alex Chen</span>
           </div>
-          <div className="text-[9px] text-neutral-400 mt-0.5 pl-4">
+          <div className="text-[9px] text-neutral-600 dark:text-neutral-400 mt-0.5 pl-4">
             Staff Infrastructure Engineer
           </div>
           <div className="w-full h-px bg-neutral-100 dark:bg-neutral-800 my-2" />
@@ -321,10 +321,10 @@ export function VectorPdfIllustration() {
         </div>
 
         {/* Precision Format Tag */}
-        <div className="flex items-center justify-between text-[9px] pt-1.5 border-t border-neutral-100 dark:border-neutral-800 text-neutral-400">
+        <div className="flex items-center justify-between text-[9px] pt-1.5 border-t border-neutral-100 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400">
           <span>Single Column</span>
-          <span className="inline-flex items-center gap-1 font-mono text-neutral-500">
-            <span className="text-neutral-400 shrink-0 inline-flex">
+          <span className="inline-flex items-center gap-1 font-mono text-neutral-600 dark:text-neutral-400">
+            <span className="text-neutral-600 dark:text-neutral-400 shrink-0 inline-flex">
               <Certificate size={11} />
             </span>
             LaTeX 2ε
@@ -344,8 +344,8 @@ export function CompanionIllustration() {
     <div className="flex items-center justify-center w-full relative h-[120px] select-none">
       {/* Back Paper Card */}
       <div className="absolute w-[180px] p-3 rounded-2xl bg-white/70 dark:bg-[#222220]/70 border border-black/[0.05] dark:border-white/[0.06] shadow-sm -rotate-2 -translate-y-2">
-        <div className="flex items-center gap-1.5 text-[10px] text-neutral-400">
-          <span className="text-neutral-400 shrink-0 inline-flex">
+        <div className="flex items-center gap-1.5 text-[10px] text-neutral-600 dark:text-neutral-400">
+          <span className="text-neutral-600 dark:text-neutral-400 shrink-0 inline-flex">
             <File size={11} />
           </span>
           <span>Resume Bullets · Calibrated</span>
@@ -361,8 +361,8 @@ export function CompanionIllustration() {
             </span>
             Cover Letter
           </span>
-          <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 text-[9.5px]">
-            <span className="text-emerald-600 dark:text-emerald-400 shrink-0 inline-flex">
+          <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 text-[9.5px]">
+            <span className="text-emerald-700 dark:text-emerald-400 shrink-0 inline-flex">
               <Approved size={11} />
             </span>
             1:1 Voice
@@ -403,7 +403,7 @@ export function TrackerIllustration() {
       {/* Tile 3: Interview with duo-tone Message2 */}
       <div className="w-14 h-14 rounded-2xl bg-white dark:bg-[#222220] border border-neutral-300 dark:border-neutral-700 shadow-[0_2px_6px_rgba(0,0,0,0.04)] flex flex-col items-center justify-center gap-1 relative">
         <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#c15f3c] dark:bg-[#D97757]" />
-        <span className="text-[#c15f3c] dark:text-[#D97757] shrink-0 inline-flex">
+        <span className="text-[#a2482c] dark:text-[#ed987b] shrink-0 inline-flex">
           <Message2 size={18} />
         </span>
         <span className="text-[10px] font-medium text-neutral-900 dark:text-neutral-100">Interview</span>
@@ -422,7 +422,7 @@ export function SnapshotIllustration() {
       <div className="w-[210px] p-4 rounded-2xl bg-white dark:bg-[#222220] border border-black/[0.06] dark:border-white/[0.08] shadow-[0_2px_8px_rgba(0,0,0,0.04)] space-y-2">
         <div className="flex items-center justify-between text-[11px]">
           <span className="inline-flex items-center gap-1.5 font-medium text-neutral-700 dark:text-neutral-300">
-            <span className="text-neutral-400 shrink-0 inline-flex">
+            <span className="text-neutral-600 dark:text-neutral-400 shrink-0 inline-flex">
               <Disk size={14} />
             </span>
             Locked Version
@@ -436,15 +436,15 @@ export function SnapshotIllustration() {
           resume-stripe-v3.2.pdf
         </div>
 
-        <div className="flex items-center justify-between text-[10px] pt-1.5 border-t border-neutral-100 dark:border-neutral-800 text-neutral-400 font-mono">
+        <div className="flex items-center justify-between text-[10px] pt-1.5 border-t border-neutral-100 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 font-mono">
           <span className="flex items-center gap-1">
-            <span className="text-neutral-400 shrink-0 inline-flex">
+            <span className="text-neutral-600 dark:text-neutral-400 shrink-0 inline-flex">
               <Certificate size={11} />
             </span>
             SHA-256
           </span>
-          <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-sans font-medium">
-            <span className="text-emerald-600 dark:text-emerald-400 shrink-0 inline-flex">
+          <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-sans font-medium">
+            <span className="text-emerald-700 dark:text-emerald-400 shrink-0 inline-flex">
               <CheckCircle size={11} />
             </span>
             e82a…9f12

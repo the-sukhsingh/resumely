@@ -52,6 +52,7 @@ export default function Footer() {
                   color="neutral"
                   size="xl"
                   onClick={() => signIn("google")}
+                  data-home-signin
                   className="h-11 rounded-full px-6 text-sm font-medium cursor-pointer inline-flex items-center gap-2 active:scale-95 transition-transform"
                 >
                   <span>Start Free Trial</span>
@@ -71,7 +72,7 @@ export default function Footer() {
               className="inline-flex items-center gap-2 text-xl font-mono font-medium tracking-tight text-neutral-900 dark:text-neutral-100"
             >
               <span>re.</span>
-              <span className="text-xs text-neutral-500 font-sans font-normal border-l border-border pl-2">
+              <span className="text-xs text-neutral-600 dark:text-neutral-400 font-sans font-normal border-l border-border pl-2">
                 resumely
               </span>
             </Link>
@@ -199,6 +200,7 @@ export default function Footer() {
             <button
               type="button"
               onClick={scrollToTop}
+              data-home-top
               className="inline-flex items-center gap-1 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors cursor-pointer group"
             >
               <span>Back to top</span>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { lazy, Suspense, useEffect, useState } from "react";
 import Link from "@/components/navigation/Link";
 import { useAuth } from "@/context/AuthContext";
 import { signIn, signOut } from "@/lib/auth-client";
@@ -12,10 +12,9 @@ import { Menu, LogOut, CreditCard, FileText, Briefcase, Terminal, ScanSearch, Bo
 import { cn } from "@/lib/utils";
 import { usePathname } from "@/lib/navigation";
 import ColoredButton from "./custom/colored-button";
-import AnimatedSwitcher from "./custom/animated-switcher";
 import WorkspaceWarmer from "./workspace/WorkspaceWarmer";
-import UserProfilePopover from "./navbar/UserProfilePopover";
-import BuyCreditsDialog from "./navbar/BuyCreditsDialog";
+const UserProfilePopover = lazy(() => import('./navbar/UserProfilePopover'));
+const BuyCreditsDialog = lazy(() => import('./navbar/BuyCreditsDialog'));
 
 const Navbar = () => {
     const { user, isAuthenticated, isLoading } = useAuth();
@@ -74,15 +73,16 @@ const Navbar = () => {
                     {/* Desktop Links Switcher */}
                     {isAuthenticated && user && (pathname === '/resume' || pathname === '/tracker') && <WorkspaceWarmer userId={user._id} />}
                     <div className="hidden md:flex items-center absolute left-1/2 -translate-x-1/2">
-                        <AnimatedSwitcher
-                            value={activeHref}
-                            layoutId="navbar-tab-indicator"
-                            items={links.map((link) => ({
-                                value: link.href,
-                                label: link.label,
-                                href: link.href,
-                            }))}
-                        />
+                        <div className="inline-flex items-center p-0.5 bg-muted/40 rounded-full border border-border/50 backdrop-blur-md">
+                            {links.map(link => (
+                                <Link key={link.href} href={link.href}
+                                    aria-current={activeHref === link.href ? 'page' : undefined}
+                                    className={cn('flex items-center rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
+                                        activeHref === link.href ? 'bg-background text-foreground font-semibold shadow-2xs' : 'text-muted-foreground hover:text-foreground')}>
+                                    {link.label}
+                                </Link>
+                            ))}
+                        </div>
                     </div>
 
                     {/* Right side: auth / mobile menu */}
@@ -91,7 +91,7 @@ const Navbar = () => {
                         <div className="flex md:hidden items-center gap-2">
                             <ModeToggle />
                             {isAuthenticated && user && (
-                                <UserProfilePopover user={user} />
+                                <Suspense fallback={<span className="size-9" />}><UserProfilePopover user={user} /></Suspense>
                             )}
                             <Popover open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                                 <PopoverTrigger asChild>
@@ -189,7 +189,7 @@ const Navbar = () => {
                             {isLoading ? (
                                 <div className="w-9 h-9 rounded-full bg-muted animate-pulse" />
                             ) : isAuthenticated && user ? (
-                                <UserProfilePopover user={user} />
+                                <Suspense fallback={<span className="size-9" />}><UserProfilePopover user={user} /></Suspense>
                             ) : (
                                 <ColoredButton className='rounded-full h-8 px-4' color='blue' onClick={() => signIn("google")}>
                                     Get Started
@@ -203,7 +203,9 @@ const Navbar = () => {
                     </div>
                 </div>
             </div>
-            <BuyCreditsDialog open={buyCreditsOpen} onOpenChange={setBuyCreditsOpen} />
+            {isAuthenticated && <Suspense fallback={null}>
+                <BuyCreditsDialog open={buyCreditsOpen} onOpenChange={setBuyCreditsOpen} />
+            </Suspense>}
         </nav>
     );
 };

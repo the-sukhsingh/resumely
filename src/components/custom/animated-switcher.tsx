@@ -45,6 +45,7 @@ export default function AnimatedSwitcher<T extends string = string>({
   } | null>(null);
 
   const itemsKey = items.map((item) => item.value).join('|');
+  const isNavigation = items.every((item) => Boolean(item.href));
 
   useEffect(() => {
     const activeEl = itemRefs.current.get(value);
@@ -92,7 +93,7 @@ export default function AnimatedSwitcher<T extends string = string>({
         fullWidth && 'w-full flex',
         className
       )}
-      role="tablist"
+      role={isNavigation ? undefined : 'tablist'}
     >
       <AnimatePresence>
         {pillStyle && (
@@ -152,8 +153,7 @@ export default function AnimatedSwitcher<T extends string = string>({
               href={item.href}
               prefetch={true}
               title={item.title}
-              role="tab"
-              aria-selected={isActive}
+              aria-current={isActive ? 'page' : undefined}
               className={sharedClassName}
             >
               {content}

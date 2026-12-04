@@ -87,7 +87,7 @@ export default function Pricing() {
         <div className="relative">
           {/* Subtle ambient lighting behind the featured card */}
           <div
-            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[540px] h-[360px] bg-blue-500/10 dark:bg-blue-500/15 blur-[150px] rounded-full"
+            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[540px] max-w-full h-[360px] bg-[radial-gradient(ellipse,rgba(59,130,246,0.1),transparent_70%)] dark:bg-[radial-gradient(ellipse,rgba(59,130,246,0.15),transparent_70%)] rounded-full"
             aria-hidden="true"
           />
 
@@ -222,6 +222,7 @@ export default function Pricing() {
                           color={isPopular ? "blue" : "neutral"}
                           size="lg"
                           onClick={() => signIn("google")}
+                          data-home-signin
                           className="w-full h-11 rounded-full text-xs font-medium cursor-pointer inline-flex items-center justify-center gap-2 active:scale-95 transition-transform"
                         >
                           <span>{p.cta}</span>

@@ -2,17 +2,7 @@
 
 import React from "react";
 import FeatureCard from "./FeatureCard";
-import {
-  LedgerIllustration,
-  SpacesIllustration,
-  MatcherIllustration,
-  XyzIllustration,
-  CopilotIllustration,
-  VectorPdfIllustration,
-  CompanionIllustration,
-  TrackerIllustration,
-  SnapshotIllustration,
-} from "./FeatureIllustrations";
+import FeaturePreview from "./FeaturePreview";
 
 export default function FeatureShowcase() {
   return (
@@ -40,7 +30,7 @@ export default function FeatureShowcase() {
             id="ledger"
             title="Master Career Ledger"
             description="One verified career record. Tailor versions in seconds."
-            preview={<LedgerIllustration />}
+            preview={<FeaturePreview name="LedgerIllustration" />}
           />
 
           {/* Card 2: Target Roles & Spaces */}
@@ -48,7 +38,7 @@ export default function FeatureShowcase() {
             id="spaces"
             title="Target Roles & Spaces"
             description="Organize metrics and skills by target role or domain."
-            preview={<SpacesIllustration />}
+            preview={<FeaturePreview name="SpacesIllustration" />}
           />
 
           {/* Card 3: Rubric & Skill Matcher */}
@@ -56,7 +46,7 @@ export default function FeatureShowcase() {
             id="analyzer"
             title="Rubric & Skill Matcher"
             description="Score competency match against any job description."
-            preview={<MatcherIllustration />}
+            preview={<FeaturePreview name="MatcherIllustration" />}
           />
 
           {/* Card 4: Google XYZ Calibrator */}
@@ -64,7 +54,7 @@ export default function FeatureShowcase() {
             id="xyz"
             title="Google XYZ Calibrator"
             description="Turn passive bullets into quantified XYZ impact."
-            preview={<XyzIllustration />}
+            preview={<FeaturePreview name="XyzIllustration" />}
           />
 
           {/* Card 5: Section-Focused Copilot */}
@@ -72,7 +62,7 @@ export default function FeatureShowcase() {
             id="copilot"
             title="Section-Focused Copilot"
             description="Refine bullets with quantified impact in real time."
-            preview={<CopilotIllustration />}
+            preview={<FeaturePreview name="CopilotIllustration" />}
           />
 
           {/* Card 6: Vector PDF Engine */}
@@ -80,7 +70,7 @@ export default function FeatureShowcase() {
             id="latex"
             title="Vector PDF Engine"
             description="Pixel-perfect vector PDFs that ATS parsers love."
-            preview={<VectorPdfIllustration />}
+            preview={<FeaturePreview name="VectorPdfIllustration" />}
           />
 
           {/* Card 7: Matched Cover Letters */}
@@ -88,7 +78,7 @@ export default function FeatureShowcase() {
             id="companion"
             title="Matched Cover Letters"
             description="Matching typography and tone, synced with your resume."
-            preview={<CompanionIllustration />}
+            preview={<FeaturePreview name="CompanionIllustration" />}
           />
 
           {/* Card 8: Visual Job Tracker */}
@@ -96,7 +86,7 @@ export default function FeatureShowcase() {
             id="tracker"
             title="Visual Job Tracker"
             description="Track applications from saved role to final offer."
-            preview={<TrackerIllustration />}
+            preview={<FeaturePreview name="TrackerIllustration" />}
           />
 
           {/* Card 9: Snapshot Memory */}
@@ -104,7 +94,7 @@ export default function FeatureShowcase() {
             id="snapshots"
             title="Snapshot Memory"
             description="Lock the exact resume version submitted for every role."
-            preview={<SnapshotIllustration />}
+            preview={<FeaturePreview name="SnapshotIllustration" />}
           />
         </div>
       </div>
