@@ -17,7 +17,7 @@ export default function HeroHeadline() {
           type="button"
           data-home-target
           onClick={() => setWordIndex(index => (index + 1) % TARGET_WORDS.length)}
-          className="inline-block w-[5.25ch] text-center font-semibold text-neutral-950 dark:text-white cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4"
+          className="inline-block font-semibold text-neutral-950 dark:text-white cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4"
           aria-label={`${currentTarget}: show the next resume target`}
         >
           {currentTarget}

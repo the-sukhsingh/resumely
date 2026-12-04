@@ -15,15 +15,15 @@ export default function Hero() {
     <div className="relative w-full h-[120vh]">
       <div className="sticky top-0 h-dvh w-full flex items-center justify-center overflow-hidden">
         <section
-          className="relative w-full h-full flex items-center justify-center pt-24 sm:pt-28 md:pt-32 pb-20 sm:pb-28 overflow-hidden bg-background border border-border/40 select-none"
+          className="relative isolate w-full h-full flex items-center justify-center pt-24 sm:pt-28 md:pt-32 pb-20 sm:pb-28 overflow-hidden bg-background border border-border/40"
         >
           {/* Background architectural bars */}
-          <div className="absolute inset-0 z-10 h-full w-full overflow-hidden pointer-events-none opacity-20 dark:opacity-30">
+          <div aria-hidden="true" className="absolute inset-0 z-0 h-full w-full overflow-hidden pointer-events-none opacity-35 dark:opacity-25">
             <BarsPreview decreaseFromLeft={false} />
           </div>
 
           {/* Subtle Noise Texture for Physical Screen Tangibility */}
-          <div className="pointer-events-none absolute inset-0 noise opacity-40 bg-neutral-900/5 dark:bg-white/5 z-1" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 noise opacity-15 dark:opacity-10" />
 
           {/* Hero Content Container - Centered Editorial Layout */}
           <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full text-center flex flex-col items-center justify-center">
