@@ -1,6 +1,8 @@
 import { Auth, type AuthConfig } from "@auth/core";
 import { getRequest, appendResponseHeader } from "@tanstack/react-start/server";
 import Google from "@auth/core/providers/google";
+import Credentials from '@auth/core/providers/credentials';
+import { consumeReviewerCode } from './lib/reviewer-login';
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../convex/_generated/api";
 
@@ -13,6 +15,12 @@ export function getAuthConfig(request: Request): AuthConfig {
     return {
     basePath: "/api/auth",
     providers: [
+        Credentials({
+            id: 'reviewer-code',
+            name: 'Reviewer email code',
+            credentials: { email: {}, challenge: {}, code: {} },
+            authorize: consumeReviewerCode,
+        }),
         Google({
             clientId: process.env.AUTH_GOOGLE_ID!,
             clientSecret: process.env.AUTH_GOOGLE_SECRET!,
