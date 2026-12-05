@@ -813,10 +813,10 @@ export const chat = action({
     );
     const messages = [...pastMessages, { role: "user" as const, content: args.message }];
 
-    const tools: any = {
+    const tools = {
       update_personal_info: tool({
         description: "Update the personal info section. Use this when the user provides contact details or links.",
-        parameters: z.object({
+        inputSchema: z.object({
           personalInfo: z.object({
             name: z.string(),
             email: z.string().optional().nullable(),
@@ -827,7 +827,7 @@ export const chat = action({
             website: z.string().optional().nullable(),
           }),
         }),
-        execute: async ({ personalInfo }: any) => {
+        execute: async ({ personalInfo }) => {
           await ctx.runMutation(api.resumeVersions.updateResumeVersionSection, {
             versionId: args.versionId,
             section: "personalInfo",
@@ -835,14 +835,14 @@ export const chat = action({
           });
           return { success: true };
         },
-      } as any),
+      }),
 
       update_summary: tool({
         description: "Rewrite or update the resume summary/objective section",
-        parameters: z.object({
+        inputSchema: z.object({
           summary: z.string().describe("The new summary text"),
         }),
-        execute: async ({ summary }: any) => {
+        execute: async ({ summary }) => {
           await ctx.runMutation(api.resumeVersions.updateResumeVersionSection, {
             versionId: args.versionId,
             section: "summary",
@@ -850,25 +850,25 @@ export const chat = action({
           });
           return { success: true };
         },
-      } as any),
+      }),
 
       update_experience: tool({
         description: "Replace the full experience section. Ensure every entry has a unique id string.",
-        parameters: z.object({
+        inputSchema: z.object({
           experience: z.array(
             z.object({
               id: z.string().describe("A unique identifier for this entry (e.g., 'exp1')"),
               company: z.string(),
               position: z.string(),
-              location: z.string(),
+              location: z.string().optional().nullable(),
               startDate: z.string(),
-              endDate: z.string(),
+              endDate: z.string().optional().nullable(),
               current: z.boolean(),
               bullets: z.array(z.string()),
             })
           ),
         }),
-        execute: async ({ experience }: any) => {
+        execute: async ({ experience }) => {
           await ctx.runMutation(api.resumeVersions.updateResumeVersionSection, {
             versionId: args.versionId,
             section: "experience",
@@ -876,25 +876,25 @@ export const chat = action({
           });
           return { success: true };
         },
-      } as any),
+      }),
 
       update_education: tool({
         description: "Replace the full education section",
-        parameters: z.object({
+        inputSchema: z.object({
           education: z.array(
             z.object({
               id: z.string(),
               institution: z.string(),
               degree: z.string(),
-              field: z.string(),
-              location: z.string(),
-              startDate: z.string(),
-              endDate: z.string(),
-              gpa: z.string(),
+              field: z.string().optional().nullable(),
+              location: z.string().optional().nullable(),
+              startDate: z.string().optional().nullable(),
+              endDate: z.string().optional().nullable(),
+              gpa: z.string().optional().nullable(),
             })
           ),
         }),
-        execute: async ({ education }: any) => {
+        execute: async ({ education }) => {
           await ctx.runMutation(api.resumeVersions.updateResumeVersionSection, {
             versionId: args.versionId,
             section: "education",
@@ -902,11 +902,11 @@ export const chat = action({
           });
           return { success: true };
         },
-      } as any),
+      }),
 
       update_skills: tool({
         description: "Update the skills section with categories and skill items",
-        parameters: z.object({
+        inputSchema: z.object({
           skills: z.array(
             z.object({
               category: z.string(),
@@ -914,7 +914,7 @@ export const chat = action({
             })
           ),
         }),
-        execute: async ({ skills }: any) => {
+        execute: async ({ skills }) => {
           await ctx.runMutation(api.resumeVersions.updateResumeVersionSection, {
             versionId: args.versionId,
             section: "skills",
@@ -922,23 +922,23 @@ export const chat = action({
           });
           return { success: true };
         },
-      } as any),
+      }),
 
       update_projects: tool({
         description: "Replace the full projects section",
-        parameters: z.object({
+        inputSchema: z.object({
           projects: z.array(
             z.object({
               id: z.string(),
               name: z.string(),
               description: z.string(),
               technologies: z.array(z.string()),
-              link: z.string(),
+              link: z.string().optional().nullable(),
               bullets: z.array(z.string()),
             })
           ),
         }),
-        execute: async ({ projects }: any) => {
+        execute: async ({ projects }) => {
           await ctx.runMutation(api.resumeVersions.updateResumeVersionSection, {
             versionId: args.versionId,
             section: "projects",
@@ -946,22 +946,22 @@ export const chat = action({
           });
           return { success: true };
         },
-      } as any),
+      }),
 
       update_certifications: tool({
         description: "Replace the full certifications section",
-        parameters: z.object({
+        inputSchema: z.object({
           certifications: z.array(
             z.object({
               id: z.string(),
               name: z.string(),
               issuer: z.string(),
-              date: z.string(),
-              link: z.string(),
+              date: z.string().optional().nullable(),
+              link: z.string().optional().nullable(),
             })
           ),
         }),
-        execute: async ({ certifications }: any) => {
+        execute: async ({ certifications }) => {
           await ctx.runMutation(api.resumeVersions.updateResumeVersionSection, {
             versionId: args.versionId,
             section: "certifications",
@@ -969,11 +969,11 @@ export const chat = action({
           });
           return { success: true };
         },
-      } as any),
+      }),
 
       update_achievements: tool({
         description: "Replace the full achievements section",
-        parameters: z.object({
+        inputSchema: z.object({
           achievements: z.array(
             z.object({
               id: z.string(),
@@ -982,7 +982,7 @@ export const chat = action({
             })
           ),
         }),
-        execute: async ({ achievements }: any) => {
+        execute: async ({ achievements }) => {
           await ctx.runMutation(api.resumeVersions.updateResumeVersionSection, {
             versionId: args.versionId,
             section: "achievements",
@@ -990,45 +990,43 @@ export const chat = action({
           });
           return { success: true };
         },
-      } as any),
+      }),
 
       update_resume_settings: tool({
-        description: "Update fonts, colors, and the visibility/order of sections",
-        parameters: z.object({
+        description: "Update fonts, layout, spacing, paper size, and colors for the resume",
+        inputSchema: z.object({
           settings: z.object({
             font: z.string(),
-            color: z.string(),
-            sections: z.object({
-              personalInfo: z.boolean(),
-              summary: z.boolean(),
-              experience: z.boolean(),
-              education: z.boolean(),
-              skills: z.boolean(),
-              projects: z.boolean(),
-              achievements: z.boolean(),
-              certifications: z.boolean(),
-            }),
-            order: z.array(z.string()),
-            layout: z.string(),
+            layout: z.enum(["one-column", "two-column"]),
+            fontSize: z.number().optional(),
+            lineHeight: z.number().optional(),
+            sectionSpacing: z.number().optional(),
+            paragraphSpacing: z.number().optional(),
+            pageMargin: z.union([z.enum(["compact", "normal", "relaxed"]), z.number()]).optional(),
+            paperSize: z.enum(["letter", "a4", "LETTER", "A4"]).optional(),
+            primaryColor: z.string().optional(),
+            accentColor: z.string().optional(),
+            headingStyle: z.string().optional(),
+            showUnderline: z.boolean().optional(),
           }),
         }),
-        execute: async ({ settings }: any) => {
+        execute: async ({ settings }) => {
           await ctx.runMutation(api.resumeVersions.updateResumeVersionSettings, {
             versionId: args.versionId,
             settings,
           });
           return { success: true };
         },
-      } as any),
+      }),
 
       update_experience_bullets: tool({
         description: "Update the bullet points for a specific experience entry by its ID",
-        parameters: z.object({
+        inputSchema: z.object({
           experienceId: z.string(),
           bullets: z.array(z.string()),
         }),
-        execute: async ({ experienceId, bullets }: any) => {
-          const current = resume.experience.map((exp: any) =>
+        execute: async ({ experienceId, bullets }) => {
+          const current = resume.experience.map((exp) =>
             exp.id === experienceId ? { ...exp, bullets } : exp
           );
           await ctx.runMutation(api.resumeVersions.updateResumeVersionSection, {
@@ -1038,17 +1036,17 @@ export const chat = action({
           });
           return { success: true };
         },
-      } as any),
+      }),
 
       update_project_bullets: tool({
         description: "Update bullet points for a specific project by its ID",
-        parameters: z.object({
+        inputSchema: z.object({
           projectId: z.string(),
           bullets: z.array(z.string()),
           description: z.string().optional(),
         }),
-        execute: async ({ projectId, bullets, description }: any) => {
-          const current = resume.projects.map((proj: any) =>
+        execute: async ({ projectId, bullets, description }) => {
+          const current = resume.projects.map((proj) =>
             proj.id === projectId
               ? { ...proj, bullets, ...(description ? { description } : {}) }
               : proj
@@ -1060,11 +1058,11 @@ export const chat = action({
           });
           return { success: true };
         },
-      } as any),
+      }),
 
       inject_keywords: tool({
         description: "Inject keywords into the resume's summary or skills section",
-        parameters: z.object({
+        inputSchema: z.object({
           summary: z.string().optional(),
           skills: z
             .array(
@@ -1075,7 +1073,7 @@ export const chat = action({
             )
             .optional(),
         }),
-        execute: async ({ summary, skills }: any) => {
+        execute: async ({ summary, skills }) => {
           if (summary) {
             await ctx.runMutation(api.resumeVersions.updateResumeVersionSection, {
               versionId: args.versionId,
@@ -1092,20 +1090,20 @@ export const chat = action({
           }
           return { success: true };
         },
-      } as any),
+      }),
 
       ats_check: tool({
         description: "Check for ATS compatibility",
-        parameters: z.object({}),
+        inputSchema: z.object({}),
         execute: async () => {
           return await ctx.runAction(api.resumeVersions.atsChecker, { resume });
         },
-      } as any),
+      }),
 
       get_website_content: tool({
         description:
           "Fetch and extract clean, readable text from a webpage URL (e.g. portfolio, personal website, GitHub repo, LinkedIn profile, or project page). Statically strips HTML, scripts, and styling to provide clean content for resume tailoring.",
-        parameters: z.object({
+        inputSchema: z.object({
           url: z.string().describe("The HTTP or HTTPS URL to fetch content from"),
         }),
         execute: async ({ url }: { url: string }) => {
@@ -1197,12 +1195,12 @@ export const chat = action({
             };
           }
         },
-      } as any),
+      }),
 
       get_master_resume_section: tool({
         description:
           "Retrieve any section or all data from the user's master resume. Use this when the user asks to import, restore, check, or pull details from their master resume (e.g., experiences, projects, skills, education, certifications, achievements, summary, or personal info).",
-        parameters: z.object({
+        inputSchema: z.object({
           section: z
             .enum([
               "all",
@@ -1265,25 +1263,25 @@ export const chat = action({
               (typeof sectionData === "string" && sectionData.trim().length === 0),
           };
         },
-      } as any),
+      }),
 
       get_job_description_content: tool({
         description: "Retrieve the full job description content",
-        parameters: z.object({}),
+        inputSchema: z.object({}),
         execute: async () => {
           if (!resume.jobDescriptionId) throw new Error("No linked job description");
           return await ctx.runQuery(api.jobDescriptions.getJobDescriptionById, {
             jobDescriptionId: resume.jobDescriptionId,
           });
         },
-      } as any),
+      }),
 
       update_cover_letter: tool({
         description: "Write, update, or clear the cover letter for this resume",
-        parameters: z.object({
+        inputSchema: z.object({
           coverLetter: z.string().describe("The new cover letter text"),
         }),
-        execute: async ({ coverLetter }: any) => {
+        execute: async ({ coverLetter }) => {
           await ctx.runMutation(api.resumeVersions.updateResumeVersionSection, {
             versionId: args.versionId,
             section: "coverLetter",
@@ -1291,14 +1289,14 @@ export const chat = action({
           });
           return { success: true };
         },
-      } as any),
+      }),
 
       update_resume_name: tool({
         description: "Update the name/title of this resume version",
-        parameters: z.object({
+        inputSchema: z.object({
           name: z.string().describe("The new version name"),
         }),
-        execute: async ({ name }: any) => {
+        execute: async ({ name }) => {
           await ctx.runMutation(api.resumeVersions.updateResumeVersionSection, {
             versionId: args.versionId,
             section: "name",
@@ -1306,7 +1304,7 @@ export const chat = action({
           });
           return { success: true };
         },
-      } as any),
+      }),
     };
 
     const { text: replyText, toolCalls } = await generateText({
