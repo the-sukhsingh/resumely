@@ -82,7 +82,7 @@ export default function Authorize({ authorization }: { authorization: Awaited<Re
 
           <p className="mt-5 text-xs leading-5 text-muted-foreground">You can revoke access anytime in <Link href="/oauth/connections" className="underline underline-offset-2">connected apps</Link>.</p>
 
-        </> : <form action={login} className="mt-6"><button className="min-h-11 w-full rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2">Continue with Google</button><p className="mt-4 text-xs leading-5 text-muted-foreground">Youâ€™ll review and approve access after signing in.</p></form>}
+        </> : <form action={login} className="mt-6"><button className="min-h-11 w-full rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2">Continue with Google</button><a href={`/reviewer-login?returnTo=${encodeURIComponent(`/oauth/authorize${search}`)}`} className="mt-4 block py-2 text-center text-sm underline underline-offset-4">Reviewer email sign-in</a><p className="mt-4 text-xs leading-5 text-muted-foreground">You’ll review and approve access after signing in.</p></form>}
 
       </div>
 

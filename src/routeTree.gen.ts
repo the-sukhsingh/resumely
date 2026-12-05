@@ -16,6 +16,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ReviewerLoginRouteImport } from './routes/reviewer-login'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SecurityRouteImport } from './routes/security'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -81,6 +82,11 @@ const McpRoute = McpRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReviewerLoginRoute = ReviewerLoginRouteImport.update({
+  id: '/reviewer-login',
+  path: '/reviewer-login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -249,6 +255,7 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof CheckoutRoute
   '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
+  '/reviewer-login': typeof ReviewerLoginRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/security': typeof SecurityRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -289,6 +296,7 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutRoute
   '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
+  '/reviewer-login': typeof ReviewerLoginRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/security': typeof SecurityRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -330,6 +338,7 @@ export interface FileRoutesById {
   '/checkout': typeof CheckoutRoute
   '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
+  '/reviewer-login': typeof ReviewerLoginRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/security': typeof SecurityRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -372,6 +381,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/mcp'
     | '/privacy'
+    | '/reviewer-login'
     | '/robots.txt'
     | '/security'
     | '/sitemap.xml'
@@ -412,6 +422,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/mcp'
     | '/privacy'
+    | '/reviewer-login'
     | '/robots.txt'
     | '/security'
     | '/sitemap.xml'
@@ -452,6 +463,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/mcp'
     | '/privacy'
+    | '/reviewer-login'
     | '/robots.txt'
     | '/security'
     | '/sitemap.xml'
@@ -493,6 +505,7 @@ export interface RootRouteChildren {
   CheckoutRoute: typeof CheckoutRoute
   McpRoute: typeof McpRoute
   PrivacyRoute: typeof PrivacyRoute
+  ReviewerLoginRoute: typeof ReviewerLoginRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SecurityRoute: typeof SecurityRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -575,6 +588,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reviewer-login': {
+      id: '/reviewer-login'
+      path: '/reviewer-login'
+      fullPath: '/reviewer-login'
+      preLoaderRoute: typeof ReviewerLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -805,6 +825,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutRoute: CheckoutRoute,
   McpRoute: McpRoute,
   PrivacyRoute: PrivacyRoute,
+  ReviewerLoginRoute: ReviewerLoginRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SecurityRoute: SecurityRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
