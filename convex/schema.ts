@@ -19,6 +19,11 @@ const settingsValidator = v.optional(
 );
 
 export default defineSchema({
+  reviewerLogin: defineTable({
+    email: v.string(), challengeHash: v.string(), codeHash: v.string(),
+    sentAt: v.number(), expiresAt: v.number(), attempts: v.number(), consumed: v.boolean(),
+    windowStart: v.number(), sendCount: v.number(),
+  }).index('by_email', ['email']),
   users: defineTable({
     email: v.string(),
     name: v.optional(v.string()),

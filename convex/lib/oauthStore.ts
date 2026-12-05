@@ -1,6 +1,7 @@
 import type { MutationCtx } from "../_generated/server";
 import type { Id } from "../_generated/dataModel";
 import { z } from "zod";
+import { executeReviewerOperation } from './reviewerStore';
 
 const text = z.string().min(1).max(2048);
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
@@ -10,6 +11,7 @@ const fail = (error: string, description: string) => ({ error, description });
 
 // Called in one Convex mutation: code consumption and refresh rotation are atomic.
 export async function executeOAuthOperation(ctx: MutationCtx, operation: string, input: unknown) {
+  if (operation === 'reviewerIssue' || operation === 'reviewerConsume') return executeReviewerOperation(ctx, operation, input);
   const now = Date.now();
   if (operation === "listKeys" || operation === "createKey" || operation === "revokeKey") {
     const a = z.object({ email: z.string().email(), name: z.string().min(1).max(64).optional(), tokenHash: digest.optional(), tokenPrefix: z.string().max(32).optional(), tokenId: z.string().optional() }).parse(input);

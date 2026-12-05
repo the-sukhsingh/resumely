@@ -18,6 +18,7 @@ import type * as jobDescriptions from "../jobDescriptions.js";
 import type * as jobTracker from "../jobTracker.js";
 import type * as lib_oauthAssertion from "../lib/oauthAssertion.js";
 import type * as lib_oauthStore from "../lib/oauthStore.js";
+import type * as lib_reviewerStore from "../lib/reviewerStore.js";
 import type * as masterResumes from "../masterResumes.js";
 import type * as mcpTokens from "../mcpTokens.js";
 import type * as oauth from "../oauth.js";
@@ -41,6 +42,7 @@ declare const fullApi: ApiFromModules<{
   jobTracker: typeof jobTracker;
   "lib/oauthAssertion": typeof lib_oauthAssertion;
   "lib/oauthStore": typeof lib_oauthStore;
+  "lib/reviewerStore": typeof lib_reviewerStore;
   masterResumes: typeof masterResumes;
   mcpTokens: typeof mcpTokens;
   oauth: typeof oauth;

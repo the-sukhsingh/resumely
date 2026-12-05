@@ -12,6 +12,6 @@ export async function oauthStore(operation: string, args: Record<string, unknown
   const signature = createHmac("sha256", secret).update(payload).digest("hex");
   const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
   const result = await convex.mutation(api.oauth.bridge, { payload, signature });
-  if ("error" in result) throw new OAuthError(result.error, result.description);
+  if ("error" in result && typeof result.error === 'string') throw new OAuthError(result.error, result.description ?? 'Unable to complete the request');
   return result;
 }
