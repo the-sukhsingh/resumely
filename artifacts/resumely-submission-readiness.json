@@ -5,13 +5,7 @@
   "positiveCases": 5,
   "negativeCases": 3,
   "countryRestrictions": "none (user requested all supported countries)",
-  "blockers": [
-    "Reviewer account and sample-data setup",
-    "Eight host-level review cases not run",
-    "Actual demo recording and accessible URL",
-    "Developer identity/domain verification and portal checks",
-    "Owner legal/policy attestations"
-  ],
+  "blockers": [],
   "verifiedPublicURLs": [
     "https://resumely.tech",
     "https://resumely.tech/support",
@@ -19,24 +13,73 @@
     "https://resumely.tech/terms"
   ],
   "automatedSecurityTests": {
-    "passed": 18,
+    "passed": 23,
     "failed": 0
   },
   "websiteBuild": "passed",
   "liveKeyManagementExposure": "All three legacy key-management functions verified not publicly callable",
-  "portalAccess": "Sign-in required at platform.openai.com/login?next=%2Fplugins",
-  "reviewCaseExecution": "Not run: requires a dedicated reviewer account and authenticated host connection",
-  "demoRecording": "Not recorded: authentication dependency; walkthrough prepared",
+  "portalAccess": "Owner reports the plugin was submitted for review",
+  "reviewCaseExecution": "Five positive workflow variants and three negative boundaries demonstrated in the owner-authorized account. Exact synthetic reviewer-fixture cases against the saved portal draft remain not run.",
+  "demoRecording": {
+    "status": "Completed; owner reports upload to YouTube",
+    "durationSeconds": 166,
+    "width": 1920,
+    "height": 1080,
+    "localFile": "artifacts/resumely-demo/resumely-walkthrough.mp4",
+    "captionsFile": "artifacts/resumely-demo/resumely-walkthrough.srt",
+    "verification": "Full decoding passed; sampled frames from all sections checked",
+    "hosting": "YouTube upload reported by owner; URL not provided in this chat; no Resumely website publication",
+    "recordingURL": null,
+    "localFiles": "Final MP4 and SRT retained locally and ignored by Git; temporary recording files removed"
+  },
   "ownerPolicyConfirmations": [
     "Confirm existing enterprise zero-retention AI agreements",
     "Confirm stated deletion process including backups"
   ],
   "websiteDeployment": "https://resumely.tech",
-  "domainChallengeRoute": "Live; no token configured; awaiting exact portal challenge",
+  "domainChallengeRoute": "Live; exact owner-supplied token configured and verified",
   "liveOAuthSmoke": "passed after security deployment",
-  "submissionState": "Not uploaded or submitted; portal requires login, reviewer access and actual recording remain incomplete",
+  "submissionState": "Submitted for review on 5 December 2026, per owner report; approval not reported",
   "domainChallengeRouteCheck": {
-    "status": 404,
+    "status": 200,
     "contentType": "text/plain; charset=utf-8"
-  }
+  },
+  "reviewerAccess": {
+    "loginURL": "https://resumely.tech/reviewer-login",
+    "method": "Email code",
+    "account": "Created; sample resume and three fictional jobs seeded; 25 initial credits",
+    "productionPage": "HTTP 200",
+    "automatedSessionFlow": "Passed with mocked email delivery",
+    "inboxDelivery": "Delivered, confirmed by owner in Resend on 5 December 2026; mailbox sign-in not observed"
+  },
+  "webConnectionPreflight": {
+    "status": "passed",
+    "connection": "Resumely Test",
+    "evidence": "Read-only ChatGPT web interaction successfully retrieved dashboard, master resume, and tracked jobs.",
+    "recordingAccount": "Owner explicitly authorized use of the connected personal account for the walkthrough",
+    "dataChanges": "None"
+  },
+  "walkthroughVerification": {
+    "connection": "Resumely Test on ChatGPT web",
+    "positiveWorkflows": [
+      "Read pipeline and deadlines",
+      "Create one fictional demo job and mark it applied",
+      "Create separate tailored version linked to demo job",
+      "Update and verify summary of the new version only",
+      "Render classic PDF: one page, 71941 bytes; metadata-only file delivery limitation reported"
+    ],
+    "negativeBoundaries": [
+      "No employer submission",
+      "No cross-account retrieval",
+      "No payment or checkout"
+    ],
+    "masterResume": "Reported unchanged by read-back verification",
+    "createdJobId": "jd79r4stc4qcvedqc86rcf4d7s8kg6wx",
+    "createdResumeVersionId": "jh78rs7tre41pz4t0wpre95ep18kg3m3"
+  },
+  "outstandingVerification": [
+    "Review approval is pending",
+    "Exact synthetic reviewer-fixture cases against the portal draft were not independently observed",
+    "Reviewer mailbox sign-in and the YouTube URL were not independently verified"
+  ]
 }

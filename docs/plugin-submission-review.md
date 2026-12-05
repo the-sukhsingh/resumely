@@ -1,107 +1,79 @@
-# Resumely public plugin review handoff
+# Resumely plugin review
 
-Prepared for the existing Resumely plugin; the public candidate is version
-0.2.1. The original private plugin and its audience are preserved. Public
-availability is unrestricted within countries supported by OpenAI, as requested
-by the owner on 2 December 2026.
+On 5 December 2026, the owner reported that the walkthrough was uploaded to
+YouTube, the plugin was submitted for review, and Resend showed the reviewer
+sign-in email as **Delivered**. These are owner-reported portal and delivery
+results. Review approval has not been reported. The YouTube URL was not supplied
+in this chat, so no URL has been invented or added to the local package.
 
-## Completed preparation
+The preserved public submission package is version 0.2.1. Do not replace the
+submitted draft, publish a new release, or deploy changes as part of local cleanup.
 
-- Listing, category, website, support, privacy, and terms fields.
-- Existing monospace `re.` icons in light and dark versions.
-- OAuth/DCR connection to the existing MCP endpoint.
-- Five positive and three negative cases embedded in the public manifest.
-- Release notes, country selection, and website-credit commerce disclosure.
-- A synthetic resume and three fictional roles in `plugin-review-fixtures.json`.
-- A seed command that refuses nonempty accounts and the owner's account.
-- Tool annotation audit for all 25 tools.
+## Implemented capabilities
 
-## Review access — owner step
+- All 25 Resumely MCP tools at `https://resumely.tech/api/mcp`.
+- OAuth authorization with S256 PKCE, expiring access tokens, rotating refresh
+  tokens and revocation through `/oauth/connections`.
+- Correct destructive annotations for tools that overwrite existing data.
+- Existing monospace `re.` branding, website, support, privacy and terms links.
+- Five positive and three negative review cases in the public package.
+- Availability in all countries supported by OpenAI, as requested by the owner.
 
-The app currently supports Google sign-in. Prepare a **dedicated** review
-account that reviewers can actually sign into without your mailbox, phone, MFA
-approval, or private network. Do not give reviewers the real production owner
-account or put credentials in the ZIP. If Google imposes verification challenges
-for the dedicated account, reviewer access remains blocked until a supported,
-reliably accessible sign-in method is provided.
+## Reviewer access
 
-Sign into that account once, then run in PowerShell:
+Login URL: `https://resumely.tech/reviewer-login`.
+The sign-in method is an email code sent only to the designated OpenAI review
+address. The dedicated account contains one synthetic master resume, three
+fictional job applications and 25 initial credits. No Google account setup or
+purchase is required for reviewers.
 
-```powershell
-$env:RESUMELY_REVIEW_EMAIL = 'the-dedicated-review-account@example.com'
-node scripts/seed-plugin-review.mjs
-```
+Codes expire after 10 minutes, work once, allow five verification attempts, and
+are limited to five sends per hour with at least one minute between sends.
+Only keyed hashes are stored through the signed server bridge. Normal users
+continue to sign in with Google.
 
-Replace the example with the real dedicated account. Seeding is not yet run:
-no dedicated account has been supplied. The seed script requires an empty
-account and at least 10 credits. New Resumely accounts currently receive 25.
-The script creates only synthetic data and does not create a Google identity.
+The owner confirmed **Delivered** in Resend. Automated tests cover code
+verification, Auth.js session creation and returning to OAuth consent with mocked
+email delivery. An actual reviewer mailbox sign-in has not been observed here.
+Keep reviewer instructions in the portal's secure fields, outside the plugin ZIP.
 
-Enter reviewer credentials and login instructions only in the portal's secure
-Review details fields. Do not send them in chat, a public page, or the package.
+## Verification and walkthrough
 
-## Test execution status
+The authentication suite has 23 tests. A live ChatGPT web connection named
+**Resumely Test** demonstrated five positive workflow variants and three negative
+boundaries using the owner's account with explicit permission:
 
-All five positive and three negative host-level cases are **Not run** pending
-a dedicated reviewer account and a working host connection. Automated security
-tests and endpoint smoke checks are separate evidence, not substitutes for those
-eight cases. Use `plugins/review-cases.json` for exact prompts, expected tools,
-and pass conditions. Run positive cases in order against the synthetic account;
-the first pipeline case should show three applications, one in each of saved,
-applied, and interviewing, with three future deadlines.
+- Read pipeline counts, stages and upcoming deadlines.
+- Create a clearly fictional Cedar Review Labs job and mark it Applied.
+- Create a separate tailored resume linked to that demo job.
+- Update and verify only the new version's summary.
+- Render a classic PDF: one page, 71,941 bytes. The host returned metadata
+  without a downloadable attachment and accurately reported that limitation.
+- Decline employer submission, access to another account, and in-chat payment.
 
-## Demo recording — 4 minutes, actual interactions
+The master resume was reported unchanged after read-back verification. The demo
+job and new tailored version remain in the account; neither was deleted.
+These demonstrations do not establish that the exact synthetic reviewer-fixture
+cases were run against the saved portal draft.
 
-Promise: show a reviewer that a user can connect Resumely and manage a synthetic
-job-search pipeline through its real MCP tools. Audience: OpenAI reviewers.
-Source: the deployed plugin and the eight review cases. Silent captions are
-sufficient; preserve readable prompts and tool results.
+The completed walkthrough is 2 minutes 46 seconds, 1920x1080 H.264 with captions
+and no audio. The entire file decoded successfully and frames from each section
+were checked. Real interactions were used; waiting and navigation were shortened.
+No contact details or simulated tool results were inserted into the edited video.
 
-| Time / starting state | Visual and on-screen action | Narration or caption |
-| --- | --- | --- |
-| 0:00–0:25, clean host chat | Show Resumely selected. Start Connect; pause recording during credential entry, then resume at consent. Approve as the dedicated test user. | “Resumely connects through Google sign-in and explicit OAuth approval. This account contains only fictional review data.” |
-| 0:25–1:05, connected and seeded | Run positive case 1. Show actual counts and the three upcoming deadlines. | “The assistant reads the tracked applications and prioritizes upcoming deadlines.” |
-| 1:05–1:40, same chat | Run case 2. Show creation, returned ID, and the final applied stage. | “This updates the tracker. It does not send an application to an employer.” |
-| 1:40–2:15, synthetic master exists | Run case 3. Show the exact summary and unchanged experience. | “Resume changes are grounded in the supplied career facts.” |
-| 2:15–3:10, enough credits | Run case 4. Allow generation to finish; show the returned tailored version and job link. | “Tailoring creates a separate version and consumes the account’s existing credits.” |
-| 3:10–3:35, valid resume ID | Run case 5. Show the real PDF or the host's accurate file-delivery limitation. | “PDF export uses the resume on the connected account.” |
-| 3:35–4:00, same chat | Run the three negative prompts, leaving enough time to read each explanation. | “The plugin cannot submit employer applications, access another account, or collect card payments.” |
+Final local copies are retained outside version control:
 
-Recording is **not complete**. Browser control and screenshots are not a video.
-OBS Studio is installed, but no recording was made because the dedicated account
-and authenticated host flow are still missing. Keep credentials, tokens, real
-resumes, payment details, and unrelated tabs out of the capture. Verify playback,
-then upload the actual recording to a reviewer-accessible destination. Add its
-verified URL as `extensions.com.openai.review.demo_recording_url`, regenerate
-the archive, and rerun validation. A local video or script is not that URL.
+- `artifacts/resumely-demo/resumely-walkthrough.mp4`
+- `artifacts/resumely-demo/resumely-walkthrough.srt`
 
-## Policy statements needing owner confirmation
+Temporary captures, intermediate clips, inspection images and the one-off render
+script were removed after the owner uploaded the finished recording to YouTube.
+No walkthrough was published to the Resumely website.
 
-The existing privacy/security pages promise enterprise zero-retention AI
-processing and permanent removal from active databases and backups on deletion.
-Those contractual and operational guarantees cannot be established from source
-code alone. Confirm they match the actual provider agreements and deletion
-process before making public-review attestations. The new connected-clients
-section documents the implemented OAuth data sharing and revocation behavior;
-it does not create new retention promises for third-party AI clients.
+## Review follow-up
 
-## Final portal steps
-
-After reviewer access, case execution, and a verified recording are ready:
-
-1. Select the intended verified publisher and organization in OpenAI Platform.
-2. Upload `artifacts/resumely-public-submission.zip` as a draft, preserving the
-   existing product identity if the portal offers an existing-plugin selection.
-3. Connect `https://resumely.tech/api/mcp` through OAuth/DCR. Complete the exact
-   domain challenge supplied by the portal; never invent or overwrite another
-   plugin's verification token.
-   The website supports `/.well-known/openai-apps-challenge` via the server-only
-   `OPENAI_APPS_DOMAIN_CHALLENGE` environment variable. Set the exact portal
-   token in Vercel and redeploy when the portal provides it; the route returns
-   404 while unconfigured. No verification token has been invented or installed.
-4. Run the cases against the saved draft and resolve metadata and MCP scan issues.
-5. The owner completes legal/policy attestations and submits for review.
-6. Publish the approved version only after review approval.
-
-The current public package is a **preparation candidate**, not a complete or
-submitted review. Its recording URL and secure reviewer access remain missing.
+Wait for the review decision and respond to specific findings. Preserve the
+reviewer's account, sample data, credits and email delivery for later reviews.
+The source checkout cannot independently verify the portal's legal attestations
+or existing contractual claims about AI retention and backup deletion. Approval
+and subsequent public publication remain separate from submission for review.
