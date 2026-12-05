@@ -411,7 +411,7 @@ Automatically records appliedAt timestamp when moving to 'applied' for the first
       }),
       annotations: {
         readOnlyHint: false,
-        destructiveHint: false,
+        destructiveHint: true,
         idempotentHint: true,
         openWorldHint: true,
       },

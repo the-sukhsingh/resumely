@@ -270,7 +270,7 @@ Supports pagination via limit and offset. Use resumely_get_resume with an ID to 
       }),
       annotations: {
         readOnlyHint: false,
-        destructiveHint: false,
+        destructiveHint: true,
         idempotentHint: true,
         openWorldHint: true,
       },
@@ -343,7 +343,7 @@ Supports pagination via limit and offset. Use resumely_get_resume with an ID to 
       }),
       annotations: {
         readOnlyHint: false,
-        destructiveHint: false,
+        destructiveHint: true,
         idempotentHint: true,
         openWorldHint: true,
       },
@@ -559,7 +559,7 @@ Supports pagination via limit and offset. Use resumely_get_resume with an ID to 
       }),
       annotations: {
         readOnlyHint: false,
-        destructiveHint: false,
+        destructiveHint: true,
         idempotentHint: true,
         openWorldHint: true,
       },

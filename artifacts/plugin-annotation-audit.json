@@ -37,7 +37,7 @@
   {
     "tool": "resumely_update_job",
     "readOnlyHint": "false",
-    "destructiveHint": "false",
+    "destructiveHint": "true",
     "idempotentHint": "true",
     "openWorldHint": "true"
   },
@@ -72,7 +72,7 @@
   {
     "tool": "resumely_update_resume_summary",
     "readOnlyHint": "false",
-    "destructiveHint": "false",
+    "destructiveHint": "true",
     "idempotentHint": "true",
     "openWorldHint": "true"
   },
@@ -86,7 +86,7 @@
   {
     "tool": "resumely_update_resume_personal_info",
     "readOnlyHint": "false",
-    "destructiveHint": "false",
+    "destructiveHint": "true",
     "idempotentHint": "true",
     "openWorldHint": "true"
   },
@@ -114,7 +114,7 @@
   {
     "tool": "resumely_update_project",
     "readOnlyHint": "false",
-    "destructiveHint": "false",
+    "destructiveHint": "true",
     "idempotentHint": "true",
     "openWorldHint": "true"
   },
