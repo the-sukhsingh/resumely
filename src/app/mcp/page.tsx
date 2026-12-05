@@ -55,7 +55,7 @@ export default function McpPage() {
   if (!user && !isLoading) {
     return (
       <div className="min-h-screen w-full bg-background text-foreground antialiased">
-        <div className="pointer-events-none fixed inset-0 noise opacity-50 bg-primary/5 dark:opacity-30" />
+        <div className="pointer-events-none fixed inset-0 opacity-50 bg-primary/5 dark:opacity-30" />
         <main
           id="main-content"
           className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-6 text-center"
@@ -164,7 +164,7 @@ export default function McpPage() {
       <PaymentStatusDialog />
 
       {/* Subtle ambient background */}
-      <div className="pointer-events-none fixed inset-0 noise opacity-50 bg-primary/5 dark:opacity-30" />
+      <div className="pointer-events-none fixed inset-0 opacity-50 bg-primary/5 dark:opacity-30" />
 
       <main id="main-content" className="relative z-10 max-w-5xl mx-auto px-6 pt-20 pb-24 space-y-7">
         <Feedback />

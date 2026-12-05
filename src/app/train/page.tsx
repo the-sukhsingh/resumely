@@ -252,7 +252,6 @@ const Page = () => {
   return (
     <div className="min-h-screen pt-16 pb-6 px-4 md:px-8 bg-linear-to-b from-background to-muted/20 relative flex flex-col items-center">
       <title>Resume PDF Preview | Resumely</title>
-      <div className="absolute inset-0 noise opacity-20 pointer-events-none z-0"></div>
 
       <div className="relative z-10 w-full max-w-4xl flex flex-col gap-4 flex-1">
         {/* Unified Top Control Bar */}
