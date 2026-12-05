@@ -32,6 +32,5 @@ export default function BlinkingGrid({ className, cellSize = 14, seed = 0, varia
         backgroundColor: 'var(--grid-cell)', animationDelay: `${index * -.65 - seed}s`,
       } as CSSProperties} />)}
     </div>
-    <div className="absolute inset-0 noise opacity-18 pointer-events-none" />
   </div>;
 }

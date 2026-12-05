@@ -23,9 +23,6 @@ export default function Hero() {
             <BarsPreview decreaseFromLeft={false} />
           </div>
 
-          {/* Subtle Noise Texture for Physical Screen Tangibility */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 noise opacity-15 dark:opacity-10" />
-
           {/* Hero Content Container - Centered Editorial Layout */}
           <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full text-center flex flex-col items-center justify-center">
             
