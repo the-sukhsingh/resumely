@@ -1,15 +1,22 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { useRouter } from "@/lib/navigation";
-import { Button } from "@/components/ui/button";
+import FormSubmitButton from "@/components/custom/form-submit-button";
 import { signIn } from "@/lib/auth-client";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 
 export default function AuthPage() {
   const { isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+
+  async function login() {
+    setError(null);
+    try { await signIn("google"); }
+    catch (e) { setError(e instanceof Error ? e.message : "Unable to sign in. Try again."); }
+  }
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
@@ -37,13 +44,12 @@ export default function AuthPage() {
           <CardDescription className="text-xs">Sign in to access your resumes</CardDescription>
         </CardHeader>
         <CardContent>
-          <Button
-            variant="default"
-            className="w-full h-11 rounded-xl text-sm font-medium"
-            onClick={() => signIn("google")}
-          >
-            Continue with Google
-          </Button>
+          {error && <p role="alert" className="mb-4 text-sm text-destructive">{error}</p>}
+          <form action={login}>
+            <FormSubmitButton color="blue" pendingLabel="Connecting…" className="min-h-11 w-full rounded-full px-5">
+              Continue with Google
+            </FormSubmitButton>
+          </form>
         </CardContent>
       </Card>
     </div>

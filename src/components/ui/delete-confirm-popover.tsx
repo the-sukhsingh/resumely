@@ -5,6 +5,7 @@ import { Popover as PopoverPrimitive } from 'radix-ui';
 import { Loader2 } from 'lucide-react';
 import { TrashDuo } from '@/components/icons';
 import { cn } from '@/lib/utils';
+import ColoredButton from '@/components/custom/colored-button';
 
 export interface DeleteConfirmPopoverProps {
   /** The trigger element (e.g. custom delete icon or button). If omitted, renders a default trash icon button. */
@@ -15,6 +16,8 @@ export interface DeleteConfirmPopoverProps {
   description?: React.ReactNode;
   /** Confirm button label (defaults to "Delete") */
   confirmText?: string;
+  /** Label shown while the confirmation action is running. */
+  pendingText?: string;
   /** Cancel button label (defaults to "Cancel") */
   cancelText?: string;
   /** Action executed on confirmation. If returns a Promise, loading state is tracked automatically. */
@@ -48,6 +51,7 @@ export function DeleteConfirmPopover({
   title = 'Delete this item?',
   description,
   confirmText = 'Delete',
+  pendingText = 'Deleting…',
   cancelText = 'Cancel',
   onConfirm,
   isDeleting: externalIsDeleting,
@@ -187,24 +191,27 @@ export function DeleteConfirmPopover({
                 compact ? 'mt-1 pt-1.5' : 'mt-1.5'
               )}
             >
-              <button
+              <ColoredButton
                 type="button"
+                color="neutral"
+                size="sm"
                 onClick={handleCancel}
                 disabled={isDeleting}
-                className="h-7 px-2.5 text-[11px] font-medium rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 active:scale-[0.97] transition-all cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
               >
                 {cancelText}
-              </button>
+              </ColoredButton>
 
-              <button
+              <ColoredButton
                 type="button"
+                color="rose"
+                size="sm"
                 onClick={handleConfirm}
                 disabled={isDeleting}
-                className="h-7 px-3 text-[11px] font-medium rounded-md bg-destructive text-secondary hover:bg-destructive/90 active:scale-[0.97] transition-all cursor-pointer flex items-center gap-1.5 shadow-xs disabled:opacity-60 disabled:pointer-events-none"
+                aria-busy={isDeleting}
               >
-                {isDeleting && <Loader2 className="size-3 animate-spin shrink-0" />}
-                <span>{isDeleting ? 'Deleting...' : confirmText}</span>
-              </button>
+                {isDeleting && <Loader2 aria-hidden="true" className="size-3.5 motion-safe:animate-spin" />}
+                <span>{isDeleting ? pendingText : confirmText}</span>
+              </ColoredButton>
             </div>
           </div>
         </PopoverPrimitive.Content>

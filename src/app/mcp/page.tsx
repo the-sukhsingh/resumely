@@ -380,18 +380,22 @@ export default function McpPage() {
                               </>
                             }
                             confirmText="Revoke Key"
+                            pendingText="Revoking…"
                             isDeleting={revokingId === t._id}
                             onConfirm={() => handleRevoke(t._id)}
                             side="top"
                             align="end"
                           >
-                            <button
+                            <ColoredButton
                               type="button"
+                              color="rose"
+                              size="icon"
+                              disabled={revokingId === t._id}
+                              aria-label={`Revoke key ${t.name}`}
                               title="Revoke key"
-                              className="size-8 rounded-lg flex items-center justify-center text-muted-foreground/70 hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer shrink-0"
                             >
                               <TrashDuo className="size-4" />
-                            </button>
+                            </ColoredButton>
                           </DeleteConfirmPopover>
                         </div>
 
@@ -422,18 +426,22 @@ export default function McpPage() {
                                 </>
                               }
                               confirmText="Revoke Key"
+                              pendingText="Revoking…"
                               isDeleting={revokingId === t._id}
                               onConfirm={() => handleRevoke(t._id)}
                               side="top"
                               align="end"
                             >
-                              <button
+                              <ColoredButton
                                 type="button"
+                                color="rose"
+                                size="icon"
+                                disabled={revokingId === t._id}
+                                aria-label={`Revoke key ${t.name}`}
                                 title="Revoke key"
-                                className="size-8 rounded-lg flex items-center justify-center text-muted-foreground/70 hover:text-destructive hover:bg-destructive/10 data-[state=open]:text-destructive data-[state=open]:bg-destructive/10 transition-colors cursor-pointer"
                               >
                                 <TrashDuo className="size-4" />
-                              </button>
+                              </ColoredButton>
                             </DeleteConfirmPopover>
                           </div>
                         </div>

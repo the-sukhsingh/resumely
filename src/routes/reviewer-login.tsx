@@ -3,6 +3,8 @@ import { useState, type FormEvent } from 'react';
 import { requestReviewerCode } from '@/server/reviewer';
 import { signInWithReviewerCode } from '@/lib/auth-actions';
 import { REVIEWER_EMAIL, reviewerReturnPath } from '@/lib/reviewer';
+import ColoredButton from '@/components/custom/colored-button';
+import { Loader2 } from 'lucide-react';
 
 export const Route = createFileRoute('/reviewer-login')({
   validateSearch: (search: Record<string, unknown>) => ({ returnTo: reviewerReturnPath(search.returnTo) }),
@@ -14,25 +16,27 @@ function ReviewerLogin() {
   const { returnTo } = Route.useSearch();
   const [challenge, setChallenge] = useState<string | null>(null);
   const [code, setCode] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<'sending' | 'signing-in' | null>(null);
+  const busy = pending !== null;
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   async function send() {
-    setBusy(true); setError(null);
+    if (busy) return;
+    setPending('sending'); setError(null);
     try {
       const result = await requestReviewerCode();
       if (result.error || !result.challenge) throw new Error(result.error ?? 'Unable to send a code.');
       setChallenge(result.challenge); setCode(''); setSent(true);
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to send a code. Please try again.'); }
-    finally { setBusy(false); }
+    finally { setPending(null); }
   }
   async function verify(event: FormEvent) {
-    event.preventDefault(); if (!challenge) return;
-    setBusy(true); setError(null);
+    event.preventDefault(); if (!challenge || busy) return;
+    setPending('signing-in'); setError(null);
     try { await signInWithReviewerCode({ email: REVIEWER_EMAIL, challenge, code }, returnTo); }
-    catch (e) { setError(e instanceof Error ? e.message : 'Unable to sign in. Please try again.'); setBusy(false); }
+    catch (e) { setError(e instanceof Error ? e.message : 'Unable to sign in. Please try again.'); setPending(null); }
   }
-  const button = 'min-h-11 w-full rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2';
+  const buttonClassName = 'min-h-11 w-full rounded-full px-5';
   return <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center px-6 py-24">
     <a href="/" aria-label="Resumely home" className="w-fit font-mono text-3xl font-medium tracking-tight">re.</a>
     <div className="mt-10 rounded-3xl border border-border bg-card p-6 sm:p-8">
@@ -46,9 +50,18 @@ function ReviewerLogin() {
       {challenge ? <form onSubmit={verify} className="mt-5">
         <label htmlFor="review-code" className="block text-sm font-medium">8-digit sign-in code</label>
         <input id="review-code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{8}" maxLength={8} required value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} className="mt-2 min-h-12 w-full rounded-xl border border-border bg-background px-3 font-mono text-lg tracking-[0.25em] focus-visible:outline-2 focus-visible:outline-offset-2" />
-        <button disabled={busy || code.length !== 8} className={`${button} mt-5`}>{busy ? 'Signing in…' : 'Sign in'}</button>
-        <button type="button" disabled={busy} onClick={send} className="mt-4 min-h-11 w-full rounded-full border border-border px-5 text-sm disabled:opacity-50">Send a new code</button>
-      </form> : <button disabled={busy} onClick={send} className={`${button} mt-6`}>{busy ? 'Sending…' : 'Send sign-in code'}</button>}
+        <ColoredButton type="submit" color="blue" disabled={busy || code.length !== 8} aria-busy={pending === 'signing-in'} className={`${buttonClassName} mt-5`}>
+          {pending === 'signing-in' && <Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" />}
+          {pending === 'signing-in' ? 'Signing in…' : 'Sign in'}
+        </ColoredButton>
+        <ColoredButton type="button" color="neutral" disabled={busy} aria-busy={pending === 'sending'} onClick={send} className={`${buttonClassName} mt-4`}>
+          {pending === 'sending' && <Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" />}
+          {pending === 'sending' ? 'Sending…' : 'Send a new code'}
+        </ColoredButton>
+      </form> : <ColoredButton type="button" color="blue" disabled={busy} aria-busy={busy} onClick={send} className={`${buttonClassName} mt-6`}>
+        {busy && <Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" />}
+        {busy ? 'Sending…' : 'Send sign-in code'}
+      </ColoredButton>}
       <p className="mt-5 text-xs leading-5 text-muted-foreground">Connecting the plugin? After signing in, return to ChatGPT and connect Resumely. If you started from Connect, you’ll return to approve access automatically.</p>
     </div>
     <a href="/support" className="mt-6 w-fit text-sm text-muted-foreground underline underline-offset-4">Need help?</a>
