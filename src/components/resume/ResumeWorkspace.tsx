@@ -29,8 +29,6 @@ export default function ResumeWorkspace({ navigation, toolbar, preview, editor, 
   return (
     <>
       <div className="flex flex-col h-dvh p-2 pt-14 bg-muted/80">
-        <div className='absolute inset-0 noise dark:opacity-40'></div>
-
         {/* Desktop View: Side-by-side Resizable Panels */}
         {!isMobile && <div className="hidden md:block h-full w-full">
           <ResizablePanelGroup
