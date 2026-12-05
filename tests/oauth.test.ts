@@ -7,6 +7,8 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import type { ResumelyApiClient } from "../src/lib/mcp/api";
 import type { MutationCtx } from "../convex/_generated/server";
 import { executeOAuthOperation } from "../convex/lib/oauthStore";
+import { executeReviewerOperation } from '../convex/lib/reviewerStore';
+import { reviewerReturnPath } from '../src/lib/reviewer';
 import { authorizationRedirect, boundedBody, hashToken, newSecret, parseAuthorization, parseRegistration, pkceChallenge, resourceUrl, validateRedirect } from "../src/lib/oauth/protocol";
 
 // A bounded database double exercises the transaction logic without touching
@@ -40,8 +42,112 @@ function database() {
   };
   const ctx = { db } as unknown as MutationCtx;
   type Result = Awaited<ReturnType<typeof executeOAuthOperation>> & { error?: string };
-  return { db, tables, call: (operation: string, args: Record<string, unknown>) => executeOAuthOperation(ctx, operation, args) as Promise<Result> };
+  return { db, tables, reviewerCall: (operation: string, args: Record<string, unknown>) => executeReviewerOperation(ctx, operation, args), call: (operation: string, args: Record<string, unknown>) => executeOAuthOperation(ctx, operation, args) as Promise<Result> };
 }
+
+const reviewEmail = 'mcp-review@theaicompany.org';
+const reviewArgs = { email: reviewEmail, challengeHash: 'a'.repeat(64), codeHash: 'b'.repeat(64) };
+async function reviewerFixture() {
+  const store = database();
+  await store.db.insert('users', { email: reviewEmail, name: 'Demo Reviewer' });
+  await store.reviewerCall('reviewerIssue', reviewArgs);
+  return store;
+}
+
+test('reviewer code is single use and requires the bound challenge and exact allowed email', async () => {
+  const store = await reviewerFixture();
+  await assert.rejects(() => store.reviewerCall('reviewerConsume', { ...reviewArgs, email: 'attacker@example.com' }));
+  assert.equal((await store.reviewerCall('reviewerConsume', { ...reviewArgs, challengeHash: 'c'.repeat(64) })).error, 'access_denied');
+  const result = await store.reviewerCall('reviewerConsume', reviewArgs);
+  assert.equal(result.reviewerEmail, reviewEmail);
+  assert.equal((await store.reviewerCall('reviewerConsume', reviewArgs)).error, 'access_denied');
+});
+
+test('reviewer code expires and locks after five incorrect attempts', async () => {
+  const store = await reviewerFixture();
+  const row = store.tables.get('reviewerLogin')![0];
+  for (let i = 0; i < 5; i++) assert.equal((await store.reviewerCall('reviewerConsume', { ...reviewArgs, codeHash: 'c'.repeat(64) })).error, 'access_denied');
+  assert.equal(row.attempts, 5);
+  assert.equal((await store.reviewerCall('reviewerConsume', reviewArgs)).error, 'access_denied');
+  row.attempts = 0; row.expiresAt = Date.now() - 1;
+  assert.equal((await store.reviewerCall('reviewerConsume', reviewArgs)).error, 'access_denied');
+});
+
+test('reviewer code sending is limited across instances and resend invalidates the old challenge', async () => {
+  const store = await reviewerFixture();
+  assert.equal((await store.reviewerCall('reviewerIssue', reviewArgs)).error, 'temporarily_unavailable');
+  const row = store.tables.get('reviewerLogin')![0];
+  row.sentAt = Date.now() - 61_000;
+  await store.reviewerCall('reviewerIssue', { ...reviewArgs, challengeHash: 'c'.repeat(64) });
+  assert.equal((await store.reviewerCall('reviewerConsume', reviewArgs)).error, 'access_denied');
+  row.sentAt = Date.now() - 61_000; row.sendCount = 5;
+  assert.equal((await store.reviewerCall('reviewerIssue', reviewArgs)).error, 'temporarily_unavailable');
+});
+
+test('reviewer redirects preserve the OAuth request and reject external destinations', () => {
+  assert.equal(reviewerReturnPath('/oauth/authorize?state=abc&client_id=test'), '/oauth/authorize?state=abc&client_id=test');
+  for (const path of ['https://evil.test', '//evil.test', '/\\evil.test', '/\nevil.test', null]) assert.equal(reviewerReturnPath(path), '/resume');
+});
+
+test('reviewer email delivery and Auth.js callback create a session and preserve OAuth consent', async () => {
+  const originalFetch = globalThis.fetch;
+  const names = ['AUTH_SECRET', 'OAUTH_BRIDGE_SECRET', 'RESEND_API_KEY', 'EMAIL_FROM', 'NEXT_PUBLIC_CONVEX_URL'] as const;
+  const originalEnv = Object.fromEntries(names.map(name => [name, process.env[name]]));
+  Object.assign(process.env, { AUTH_SECRET: 'test-auth-secret-'.repeat(4), OAUTH_BRIDGE_SECRET: 'test-bridge-secret-'.repeat(4), RESEND_API_KEY: 'test-only', EMAIL_FROM: 'Resumely <noreply@auth.example.com>', NEXT_PUBLIC_CONVEX_URL: 'https://test.convex.cloud' });
+  const store = database();
+  const userId = await store.db.insert('users', { email: reviewEmail, name: 'Resumely Review' });
+  let deliveredCode = '';
+  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+    const url = String(input);
+    const body = JSON.parse(String(init?.body));
+    if (url === 'https://api.resend.com/emails') {
+      assert.deepEqual(body.to, [reviewEmail]);
+      assert.equal(body.from, process.env.EMAIL_FROM);
+      deliveredCode = body.text.match(/code is (\d{8})/)[1];
+      return Response.json({ id: 'mock-email-only' });
+    }
+    assert.ok(url.startsWith('https://test.convex.cloud/'), 'No real network calls in auth tests');
+    if (body.path === 'oauth:bridge') {
+      const { payload, signature } = body.args[0];
+      const assertion = await verifyOAuthAssertion(payload, signature, process.env.OAUTH_BRIDGE_SECRET);
+      const value = await store.call(assertion.operation, assertion.args);
+      return Response.json({ status: 'success', value });
+    }
+    assert.equal(body.path, 'users:upsertUser');
+    assert.equal(body.args[0].email, reviewEmail);
+    return Response.json({ status: 'success', value: userId });
+  }) as typeof fetch;
+  try {
+    const { sendReviewerCode, consumeReviewerCode } = await import('../src/lib/reviewer-login');
+    const { challenge } = await sendReviewerCode();
+    assert.equal(challenge.length, 64);
+    assert.equal(deliveredCode.length, 8);
+    assert.equal(await consumeReviewerCode({ email: 'attacker@example.com', challenge, code: deliveredCode }), null);
+    const { Auth } = await import('@auth/core');
+    const { getAuthConfig } = await import('../src/auth');
+    const csrfRequest = new Request('https://resumely.tech/api/auth/csrf');
+    const csrf = await Auth(csrfRequest, getAuthConfig(csrfRequest));
+    const { csrfToken } = await csrf.json();
+    const cookies = csrf.headers.getSetCookie().map(cookie => cookie.split(';')[0]).join('; ');
+    const callbackUrl = 'https://resumely.tech/oauth/authorize?state=review-test';
+    const callback = new Request('https://resumely.tech/api/auth/callback/reviewer-code', {
+      method: 'POST', headers: { cookie: cookies, 'Content-Type': 'application/x-www-form-urlencoded', 'X-Auth-Return-Redirect': '1' },
+      body: new URLSearchParams({ csrfToken, callbackUrl, email: reviewEmail, challenge, code: deliveredCode }),
+    });
+    const response = await Auth(callback, getAuthConfig(callback));
+    assert.equal((await response.json()).url, callbackUrl);
+    const sessionCookie = response.headers.getSetCookie().find(cookie => cookie.startsWith('__Secure-next-auth.session-token='));
+    assert.ok(sessionCookie, 'Auth.js issues its normal signed session cookie');
+    const sessionRequest = new Request('https://resumely.tech/api/auth/session', { headers: { cookie: sessionCookie.split(';')[0] } });
+    const session = await (await Auth(sessionRequest, getAuthConfig(sessionRequest))).json();
+    assert.equal(session.user.email, reviewEmail);
+    assert.equal(session.user.id, userId);
+    assert.equal(await consumeReviewerCode({ email: reviewEmail, challenge, code: deliveredCode }), null, 'Code cannot be reused after sign-in');
+  } finally {
+    globalThis.fetch = originalFetch;
+    for (const name of names) { if (originalEnv[name] === undefined) delete process.env[name]; else process.env[name] = originalEnv[name]; }
+  }
+});
 
 const verifier = "a".repeat(43);
 const callback = "https://chatgpt.com/connector_platform_oauth_redirect";

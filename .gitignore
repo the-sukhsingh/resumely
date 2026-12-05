@@ -57,6 +57,8 @@ next-env.d.ts
 /artifacts/local-*.mjs
 /artifacts/start-lint.json
 /artifacts/*.test.cjs
+/artifacts/*.test.mjs
+/artifacts/resumely-demo/
 /artifacts/lighthouse/
 /artifacts/lighthouse-*.report.html
 /artifacts/lighthouse-*.report.json
